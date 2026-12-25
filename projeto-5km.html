@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Projeto 5km</title>
+<meta name="claude:search" content="Cronômetro de corrida com blocos de trote e caminhada e um plano de 30 treinos até os 5 km. A pessoa inicia, pausa ou pula blocos, marca treinos feitos, escolhe os dias da semana, muda datas e exporta ou importa o progresso. Fundo vermelho para correr e azul-petróleo para caminhar. Também: timer intervalado, couch to 5K.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Projeto 5km">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--jog:light-dark(#b8331a,#7d2412);--step:light-dark(#0b5c68,#08434d);--sun:#ffe3a3;--bg:light-dark(#fff,#1a0d09);--ink:light-dark(#2a120b,#fbeee9);--soft:light-dark(#75584f,#c9aba1);--line:light-dark(#ead9d3,#432820);--act:light-dark(#b8331a,#ffb59f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+button{font:600 17px/1.2 Barlow,system-ui,sans-serif;min-height:48px;padding:0 20px;border-radius:24px;border:0;cursor:pointer;color:inherit;background:none;touch-action:manipulation}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px #2a120b}
+h1,h2,p{margin:0}h2{font-size:24px;line-height:1.15}[hidden]{display:none!important}
+.in{max-width:680px;margin:auto;padding-inline:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{background:var(--jog);color:#fff;padding-block:20px 28px}
+#stage.walk{background:var(--step)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top h1{font-size:20px}
+#sound{border:1.5px solid #ffffff80;min-height:44px;padding:0 16px;font-size:16px}
+#name{font-size:28px;font-weight:700;line-height:1.15;margin-top:24px}
+#clock{font:700 clamp(112px,40vw,230px)/.95 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-variant-numeric:tabular-nums;margin-left:-.03em}
+#clock.long{font-size:clamp(84px,29vw,180px)}#clock.plan{font-size:clamp(56px,17vw,112px);line-height:1.15;white-space:nowrap}
+#next{font-size:19px;min-height:28px}
+#strip{display:flex;align-items:flex-end;gap:3px;height:64px;margin:20px 0 24px}
+#strip i{height:100%;background:var(--sun);border-radius:4px}
+#strip i.w{height:36%;background:#ffffff80}
+#strip.on i.todo{opacity:.4}#strip i.now{background:#fff;opacity:1}
+.keys{display:flex;gap:10px}
+.keys button{min-height:60px;font-size:19px;border-radius:30px;border:1.5px solid #ffffff80}
+.keys #main{flex:1;background:#fff;color:#2a120b;border:0;font-weight:700;font-size:21px}
+#when{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:18px}
+#when label{font-weight:600}
+#when input{font:600 17px Barlow,system-ui,sans-serif;min-height:48px;padding:0 14px;color:#fff;color-scheme:dark;background:#00000030;border:1.5px solid #ffffff80;border-radius:12px}
+#auto{padding:0 8px;text-decoration:underline;text-underline-offset:3px;font-size:16px}
+#note{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--sun);color:#2a120b;font-size:16px;font-weight:600}
+#hint{font-size:15px;margin-top:14px}
+</style>
+<main>
+<section id="stage"><div class="in">
+  <div class="top"><h1>Projeto 5km</h1><button id="sound" aria-pressed="true">Som ligado</button></div>
+  <p id="name" aria-live="polite">Treino 1</p>
+  <div id="clock" class="plan" role="timer">8× 1 min</div>
+  <p id="next">+ 2 min caminhada</p>
+  <div id="strip" role="img" aria-label="Blocos do treino: barras altas para correr, baixas para caminhar"></div>
+  <div class="keys"><button id="main">Iniciar</button><button id="side" hidden>Pular</button></div>
+  <div id="when"><label for="day">Data deste treino</label><input id="day" type="date"><button id="auto" hidden>Voltar ao automático</button></div>
+  <p id="note" role="status" hidden></p>
+  <p id="hint">Deixe a tela ligada durante o treino: com ela apagada, a contagem continua certa, mas o aviso sonoro não toca.</p>
+</div></section>
+
+<style>
+#plan{padding-block:32px 8px}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#bar{height:10px;border-radius:5px;background:var(--line);margin:14px 0 10px;overflow:hidden}#bar i{display:block;height:100%;background:var(--act)}
+#days{border:0;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#days legend{font-weight:600;padding:0;margin-bottom:8px}
+#days button{padding:0;min-height:46px;font-size:16px;border-radius:12px;border:1.5px solid var(--line)}#days button[aria-pressed=true]{background:var(--act);border-color:var(--act);color:var(--bg)}
+#begin{display:flex;align-items:center;gap:12px;margin:14px 0 8px}#begin label{font-weight:600}#begin input{font:16px Barlow,system-ui,sans-serif;min-height:46px;padding:0 12px;color:inherit;background:var(--bg);border:1.5px solid var(--soft);border-radius:12px}
+#end{font-size:16px;color:var(--soft)}#tip{font-size:16px;font-weight:600;margin-top:8px}#tip:empty{display:none}
+#list{list-style:none;margin:0;padding:0}
+#list li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+#list .tick{flex:none;width:48px;height:56px;padding:0;display:grid;place-items:center}
+#list .tick::before{content:"";width:26px;height:26px;border-radius:50%;border:2px solid var(--soft)}
+#list .done .tick::before{content:"✓";border-color:var(--act);background:var(--act);color:var(--bg);font:700 17px/23px system-ui;text-align:center}
+#list .pick{flex:1;text-align:start;padding:10px 8px;border-radius:8px;min-height:64px}
+#list .pick span{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+#list .sel .pick{color:var(--act)}
+#list .done .pick{font-weight:400}
+</style>
+<section id="plan"><div class="in">
+  <div class="head"><h2>Treinos</h2><b id="count">0 de 30 feitos</b></div>
+  <div id="bar"><i style="width:0"></i></div>
+  <fieldset id="days"><legend>Meus dias de treino</legend></fieldset>
+  <div id="begin"><label for="from">Início</label><input id="from" type="date"></div>
+  <p id="end"></p>
+  <p id="tip" role="status"></p>
+  <ul id="list"></ul>
+</div></section>
+
+<style>
+#data{padding-block:32px 48px}
+#data p{margin-top:8px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#data button{border:1.5px solid var(--act);color:var(--act)}
+#data button.fill{background:var(--act);color:var(--bg)}
+#data textarea{display:block;width:100%;margin-top:6px;padding:12px;font:16px/1.4 ui-monospace,monospace;color:inherit;background:var(--bg);border:1.5px solid var(--soft);border-radius:10px;resize:vertical}
+#data label{display:block;margin-top:24px;font-weight:600}
+#data #msg{color:var(--ink);font-weight:600;min-height:25px;margin-top:14px}
+</style>
+<section id="data"><div class="in">
+  <h2>Levar para outro celular</h2>
+  <p>Seu progresso fica salvo só neste navegador. Exporte de vez em quando: se os dados do navegador forem apagados, é o que traz tudo de volta.</p>
+  <div class="row"><button id="copy" class="fill">Copiar código</button><button id="save">Baixar arquivo</button></div>
+  <label for="code">No outro celular, cole o código aqui</label>
+  <textarea id="code" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+  <div class="row"><button id="load">Importar código</button><button id="open">Abrir arquivo</button><input id="file" type="file" accept=".json,.txt,application/json,text/plain" hidden></div>
+  <p id="msg" role="status"></p>
+</div></section>
+</main>
+<script>
+{
+const $ = id => document.getElementById(id), KEY = 'projeto5km';
+// [fase, repetições, min correndo, min caminhando]
+const A = 'Adaptação', R = 'Resistência', C = 'Corrida contínua';
+const PLAN = [
+ [A,8,1,2],[A,8,1,2],[A,10,1,2],[A,6,2,2],[A,7,2,2],
+ [A,8,2,2],[A,5,3,2],[A,6,3,2],[A,6,3,2],[R,4,5,2],
+ [R,4,5,2],[R,5,5,2],[R,3,7,2],[R,3,8,2],[R,3,8,2],
+ [R,2,10,3],[R,3,8,2],[R,2,12,3],[C,1,15,0],[C,2,12,2],
+ [C,1,20,0],[C,1,20,0],[C,2,15,2],[C,1,25,0],[C,1,25,0],[C,1,30,0],[C,1,35,0],[C,1,25,0],[C,1,30,0],['Meta',1,0,0]
+].map(([phase, reps, run, walk], i) => ({ n: i + 1, phase, reps, run, walk, goal: i === 29 }));
+
+// done: {número do treino: dia em que foi feito}; run: {n, start, paused}
+let S = { done: {}, run: null, pick: null, sound: true, from: '2026-12-29', days: [2, 4], moved: { 2: '2027-01-05' }, due: null, note: null }, kept = true;
+const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+const store = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); kept = true; } catch { kept = false; } };
+const p2 = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+const say = s => { const [y, m, d] = s.split('-').map(Number); return ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][new Date(y, m - 1, d).getDay()] + ', ' + p2(d) + '/' + p2(m); };
+const mmss = secs => { const s = Math.max(0, secs); return Math.floor(s / 60) + ':' + p2(s % 60); };
+const jogName = w => (w.phase === A ? 'Trote' : 'Corrida');
+// Agenda: os treinos que faltam ocupam, em ordem, os próximos dias de treino
+const isDay = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s + 'T12:00'));
+const plus = (s, k) => { const [y, m, d] = s.split('-').map(Number), x = new Date(y, m - 1, d + k); return x.getFullYear() + '-' + p2(x.getMonth() + 1) + '-' + p2(x.getDate()); };
+const weekday = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).getDay(); };
+const later = (a, b) => (a > b ? a : b);
+let D = {}, warn = '';
+const schedule = () => {
+  const did = Object.values(S.done).sort().pop(), rest = S.days.some(x => S.days.includes((x + 1) % 7)) ? 1 : 2, out = {};
+  if (!S.from && !did) return out;
+  let at = later(today(), S.from || '');
+  if (did) at = later(at, plus(did, rest)); // um dia de descanso, a não ser que haja dias seguidos na escolha
+  for (const w of PLAN) {
+    if (S.done[w.n]) continue;
+    const mine = S.moved[w.n], floor = later(today(), out.last ? plus(out.last, 1) : '');
+    let day = mine && mine >= floor ? mine : at;
+    if (day !== mine) while (!S.days.includes(weekday(day))) day = plus(day, 1);
+    out[w.n] = out.last = day; at = plus(day, rest);
+  }
+  return out;
+};
+const dateOf = w => S.done[w.n] || D[w.n] || '';
+const replan = () => {
+  D = schedule(); const nx = PLAN.find(w => !S.done[w.n]);
+  if (S.note && S.note.n !== nx?.n) S.note = null;
+  if (nx && S.due?.n === nx.n && S.due.date && S.due.date < today()) S.note = { n: nx.n, was: S.due.date };
+  S.due = nx ? { n: nx.n, date: D[nx.n] || '' } : null;
+};
+const title = w => w.goal ? 'Primeiros 5 km contínuos' : (w.reps > 1 ? w.reps + '× ' : '') + w.run + ' min ' + jogName(w).toLowerCase() + (w.walk ? ' + ' + w.walk + ' min caminhada' : '');
+const blocks = w => {
+  if (w.goal) return [{ jog: true, min: 1, open: true }];
+  const out = [];
+  for (let i = 0; i < w.reps; i++) { out.push({ jog: true, min: w.run }); if (w.walk && (w.phase !== C || i < w.reps - 1)) out.push({ jog: false, min: w.walk }); }
+  return out;
+};
+const current = () => PLAN[(S.run?.n ?? S.pick ?? PLAN.find(w => !S.done[w.n])?.n ?? 0) - 1] ?? null;
+// Posição pelo relógio do celular: continua certa mesmo com a tela apagada
+const live = () => {
+  if (!S.run) return null;
+  const list = blocks(PLAN[S.run.n - 1]), spent = Math.max(0, (S.run.paused ?? Date.now()) - S.run.start);
+  let from = 0;
+  for (let i = 0; i < list.length; i++) {
+    const end = list[i].open ? Infinity : from + list[i].min * 60000;
+    if (spent < end) return { list, i, now: list[i], spent, end, left: end - spent };
+    from = end;
+  }
+  return { list, i: list.length, now: null, spent };
+};
+
+// Sons curtos e, onde houver, vibração
+let audio, lock, lastBlock = null, lastSec = null;
+const wake = () => { try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {} };
+const beep = (hz, at = 0, len = .16) => {
+  if (!S.sound || !audio) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+  o.frequency.value = hz; g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len);
+};
+const buzz = p => { try { navigator.vibrate?.(p); } catch {} };
+const cue = l => {
+  if (!l.now) { [0, .2, .4].forEach((t, i) => beep(660 + i * 220, t, .3)); buzz([300, 100, 300, 100, 500]); }
+  else if (l.now.jog) { beep(1046, 0, .2); beep(1046, .25, .35); buzz([200, 100, 200]); }
+  else { beep(440, 0, .6); buzz(600); }
+};
+const awake = async on => {
+  try {
+    if (on && !lock && document.visibilityState === 'visible') { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); }
+    else if (!on && lock) { await lock.release(); lock = null; }
+  } catch {}
+};
+
+const paint = () => {
+  const w = current(), l = live(), now = l?.now, list = l ? l.list : w ? blocks(w) : [];
+  $('stage').classList.toggle('walk', !!now && !now.jog);
+  $('clock').classList.toggle('plan', !now);
+  const name = !w ? 'Plano completo' : !l ? 'Treino ' + w.n + ' · ' + (S.done[w.n] ? 'feito ' : '') + (dateOf(w) ? say(dateOf(w)) : 'sem data') : !now ? 'Treino ' + w.n
+    : (now.jog ? jogName(w) : 'Caminhada') + (list.length > 1 ? ' · ' + (l.i + 1) + ' de ' + list.length : '') + (S.run.paused ? ' · pausado' : '');
+  if ($('name').textContent !== name) $('name').textContent = name;
+  $('clock').textContent = !w ? '30 de 30' : now ? mmss(now.open ? Math.floor(l.spent / 1000) : Math.ceil(l.left / 1000)) : l ? 'Completo' : w.goal ? '5 km' : (w.reps > 1 ? w.reps + '× ' : '') + w.run + ' min';
+  $('clock').classList.toggle('long', $('clock').textContent.length > 4);
+  const after = l?.list[l.i + 1];
+  $('next').textContent = !w ? 'Todos os treinos feitos' : now ? (now.open ? 'Ritmo leve' : after ? 'Depois: ' + after.min + ' min ' + (after.jog ? jogName(w).toLowerCase() : 'caminhada') : 'Último bloco')
+    : l ? w.run * w.reps + ' min de corrida no total' : w.goal ? 'Ritmo leve, somente se estiver preparado' : jogName(w) + (w.walk ? ' + ' + w.walk + ' min caminhada' + (w.phase === C ? ' entre blocos' : '') : ' sem parar');
+  $('strip').classList.toggle('on', !!l);
+  $('strip').innerHTML = list.map((b, i) => `<i style="flex:${b.min}" class="${b.jog ? '' : 'w '}${l && i === l.i ? 'now' : l && i > l.i ? 'todo' : ''}"></i>`).join('');
+  $('main').textContent = !w ? 'Recomeçar plano' : !l ? 'Iniciar' : !now ? 'Marcar como feito' : S.run.paused ? 'Retomar' : 'Pausar';
+  $('side').hidden = !l; $('side').textContent = !now ? 'Descartar' : S.run.paused ? 'Encerrar' : now.open ? 'Terminei' : 'Pular';
+  $('when').hidden = !!l || !w; if (w && document.activeElement !== $('day')) $('day').value = dateOf(w);
+  $('auto').hidden = !w || !!S.done[w.n] || S.moved[w.n] !== D[w.n] || !D[w.n];
+  $('note').hidden = !!l || !(S.note || warn); if (warn) $('note').textContent = warn; else if (S.note) $('note').textContent = 'O treino ' + S.note.n + ' era ' + say(S.note.was) + '. Passou para ' + say(D[S.note.n]) + ' e os seguintes foram ajustados.';
+  $('hint').hidden = !!l && !now;
+  $('sound').textContent = S.sound ? 'Som ligado' : 'Som desligado'; $('sound').setAttribute('aria-pressed', S.sound);
+};
+const rows = () => {
+  const w = current(), n = Object.keys(S.done).length;
+  $('count').textContent = n + ' de 30 feitos'; $('bar').firstElementChild.style.width = n / 30 * 100 + '%';
+  const names = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], last = [...PLAN].reverse().find(x => !S.done[x.n]);
+  if (!$('days').querySelector('button')) $('days').insertAdjacentHTML('beforeend', [1, 2, 3, 4, 5, 6, 0].map(i => `<button type="button" data-day="${i}">${names[i]}</button>`).join(''));
+  $('days').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', S.days.includes(+b.dataset.day)));
+  $('begin').querySelector('label').textContent = n ? 'Retomar a partir de' : 'Início'; if (document.activeElement !== $('from')) $('from').value = S.from;
+  $('days').querySelector('legend').textContent = 'Meus dias de treino: ' + S.days.length + ' por semana';
+  $('end').textContent = !last ? '' : D[last.n] ? 'Nesse ritmo, o último treino cai em ' + say(D[last.n]) + '/' + D[last.n].slice(0, 4) + '.' : 'Escolha o início para ver as datas.';
+  $('list').innerHTML = PLAN.map(x => { const d = S.done[x.n]; return `<li class="${d ? 'done ' : ''}${x === w ? 'sel' : ''}"><button class="tick" data-tick="${x.n}" aria-pressed="${!!d}" aria-label="Treino ${x.n} feito"></button><button class="pick" data-pick="${x.n}"${x === w ? ' aria-current="true"' : ''}>${title(x)}<span>Treino ${x.n} · ${d ? 'feito ' + say(d) : dateOf(x) ? say(dateOf(x)) : 'sem data'}</span></button></li>`; }).join('');
+};
+const all = () => { warn = ''; replan(); store(); paint(); rows(); if (!kept) msg('Este navegador não está salvando os dados. Copie o código antes de fechar.'); };
+const msg = t => { $('msg').textContent = t; };
+
+let timer;
+const tick = () => {
+  const l = live();
+  if (!l || S.run.paused) return stopTick();
+  if (l.i !== lastBlock) { if (lastBlock !== null) cue(l); lastBlock = l.i; lastSec = null; }
+  if (l.now && !l.now.open) { const s = Math.ceil(l.left / 1000); if (s !== lastSec && s <= 3) beep(780, 0, .09); lastSec = s; }
+  paint();
+  if (!l.now) stopTick();
+};
+const stopTick = () => { clearInterval(timer); timer = null; awake(false); };
+const startTick = () => { clearInterval(timer); lastBlock = live()?.i ?? null; timer = setInterval(tick, 200); awake(true); };
+const mark = n => { S.done[n] = today(); if (S.pick === n) S.pick = null; };
+
+$('main').onclick = () => {
+  wake(); const w = current(), l = live();
+  if (!w) { S.done = {}; S.moved = {}; S.pick = null; S.from = today(); }
+  else if (!l) { S.run = { n: w.n, start: Date.now(), paused: null }; startTick(); cue(live()); }
+  else if (!l.now) { mark(w.n); S.run = null; S.pick = null; }
+  else if (S.run.paused) { S.run.start += Date.now() - S.run.paused; S.run.paused = null; startTick(); }
+  else { S.run.paused = Date.now(); stopTick(); }
+  all();
+};
+$('side').onclick = () => {
+  wake(); const l = live(); if (!l) return;
+  if (!l.now || S.run.paused) { S.run = null; stopTick(); }
+  else if (l.now.open) { mark(S.run.n); S.run = null; S.pick = null; stopTick(); }
+  else { S.run.start -= l.left; tick(); }
+  all();
+};
+$('sound').onclick = () => { S.sound = !S.sound; wake(); beep(880); all(); };
+$('list').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tick) { const n = +b.dataset.tick; if (S.done[n]) delete S.done[n]; else { mark(n); delete S.moved[n]; } tip(S.done[n] ? 'Treino ' + n + ' marcado como feito hoje. Foi em outro dia? Toque no nome dele e mude a data.' : ''); all(); $('list').querySelector(`[data-tick="${n}"]`).focus({ preventScroll: true }); }
+  else if (S.run) { $('stage').scrollIntoView(); }
+  else { S.pick = +b.dataset.pick; all(); $('stage').scrollIntoView(); }
+};
+const tip = t => { $('tip').textContent = t; };
+$('days').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const day = +b.dataset.day;
+  if (S.days.includes(day) && S.days.length === 1) return tip('Deixe pelo menos 1 dia marcado.');
+  S.days = S.days.includes(day) ? S.days.filter(x => x !== day) : [...S.days, day]; S.moved = {}; S.note = null;
+  const n = S.days.length, close = S.days.some(x => S.days.includes((x + 1) % 7));
+  tip(n === 7 ? 'Assim não sobra dia de descanso. Deixe pelo menos 1 ou 2 dias livres.' : n > 3 ? 'São ' + n + ' treinos por semana, e o plano foi pensado para 2. Se cansar ou sentir dor, tire um dia.' : close ? 'Há dias seguidos na sua escolha. Se der, deixe um dia de descanso entre eles.' : '');
+  all();
+};
+$('from').onchange = e => { const v = e.target.value; if (v && !isDay(v)) return; S.from = v; S.note = null; for (const k in S.moved) if (S.moved[k] < v) delete S.moved[k]; all(); };
+$('from').onblur = $('day').onblur = () => { paint(); rows(); };
+// Data de um treino: muda o planejado ou, se já foi feito, o dia em que foi feito
+$('day').onchange = e => {
+  const w = current(), v = e.target.value; if (!w) return;
+  const no = t => { warn = t; paint(); };
+  if (S.done[w.n]) { if (!isDay(v)) return; if (v > today()) return no('Este treino já foi feito: escolha hoje ou um dia que já passou.'); S.done[w.n] = v; }
+  else if (!v) delete S.moved[w.n];
+  else {
+    const before = PLAN.filter(x => x.n < w.n && !S.done[x.n]).pop();
+    if (!isDay(v) || v < today()) return no('Escolha hoje ou um dia que ainda vai chegar.');
+    if (before && D[before.n] && v <= D[before.n]) return no('Escolha um dia depois do treino ' + before.n + ', que está em ' + say(D[before.n]) + '.');
+    S.moved[w.n] = v;
+  }
+  S.note = null; S.due = null; all();
+};
+$('auto').onclick = () => { const w = current(); delete S.moved[w.n]; S.due = null; all(); };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; if (!S.run) all(); if (timer) { audio?.resume(); awake(true); lastBlock = live()?.i ?? null; tick(); } });
+
+// Exportar e importar
+const pack = () => JSON.stringify({ app: KEY, v: 1, done: S.done, from: S.from, days: S.days, moved: S.moved });
+const unpack = text => {
+  let d; try { d = JSON.parse(text.trim()); } catch { return msg('Não consegui ler. Copie o código inteiro e tente de novo.'); }
+  if (d?.app !== KEY || !d.done || typeof d.done !== 'object') return msg('Isso não é um código do Projeto 5km.');
+  let n = 0;
+  for (const w of PLAN) { const day = d.done[w.n]; if (typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day)) { if (!S.done[w.n]) n++; S.done[w.n] = day; } }
+  if (d.from === '' || isDay(d.from)) S.from = d.from;
+  if (Array.isArray(d.days) && d.days.length > 0 && new Set(d.days).size === d.days.length && d.days.every(x => Number.isInteger(x) && x >= 0 && x < 7)) S.days = d.days;
+  if (d.moved && typeof d.moved === 'object') { S.moved = {}; for (const w of PLAN) if (isDay(d.moved[w.n])) S.moved[w.n] = d.moved[w.n]; }
+  S.note = S.due = null;
+  $('code').value = ''; msg(n ? n + (n > 1 ? ' treinos adicionados.' : ' treino adicionado.') : 'Agenda importada. Não havia treino novo.'); all();
+};
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(pack()); msg('Código copiado. Mande para o outro celular e cole lá.'); }
+  catch { $('code').value = pack(); $('code').select(); msg('Copie o código que apareceu no campo acima.'); }
+};
+let saver = null; const inClaude = !!window.claude?.use;
+if (inClaude) { $('save').hidden = true; window.claude.use('downloads').then(d => { saver = d; $('save').hidden = !d; }).catch(() => {}); }
+$('save').onclick = async () => {
+  const filename = 'projeto-5km-' + today() + '.json';
+  try {
+    if (saver) await saver.save({ filename, data: pack() });
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([pack()], { type: 'application/json' })); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); }
+    msg('Arquivo gerado.');
+  } catch { msg('O arquivo não foi salvo. Use Copiar código.'); }
+};
+$('load').onclick = () => ($('code').value.trim() ? unpack($('code').value) : msg('Cole o código no campo primeiro.'));
+$('open').onclick = () => $('file').click();
+$('file').onchange = async e => { const f = e.target.files[0]; if (f) unpack(await f.text()); e.target.value = ''; };
+
+const hot = window.claude?.hot;
+const start = d => {
+  const s = read() ?? d?.S; if (s?.done) S = { ...S, ...s };
+  if (d?.code) $('code').value = d.code;
+  if (S.run && !S.run.paused) startTick();
+  replan(); store(); paint(); rows();
+};
+hot?.snapshot?.(() => ({ S, code: $('code').value }));
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>
