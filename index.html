@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Meta27</title>
+<meta name="claude:search" content="Cronômetro de corrida com blocos de trote e caminhada e dois planos de 30 treinos: até os 5 km e dos 5 aos 10 km. A pessoa inicia, pausa ou pula blocos, marca treinos feitos, escolhe os dias da semana, muda datas e exporta ou importa o progresso. Tem também etapas de natação para concluir com um toque, com metas de 1.000 e 2.000 m. Menu com Corrida, Natação, Agenda e Dados; cada esporte tem Treino e Lista. Fundo vermelho para correr e azul-petróleo para caminhar. Também: timer intervalado, couch to 5K.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Meta27">
+<link rel="apple-touch-icon" href="icone.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20fill%3D%22%23111214%22/%3E%3Cg%20transform%3D%22translate%2828%2026%29%20scale%28.8%29%20skewX%28-14%29%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%2215%22%3E%3Cpath%20d%3D%22M4%208H36V36H11V65H44%22/%3E%3Cpath%20d%3D%22M52%208H86L66%2072%22/%3E%3C/g%3E%3Cpath%20d%3D%22M0%2094H76L72%20102H0Z%22%20fill%3D%22%23f0482a%22/%3E%3Cpath%20d%3D%22M0%20106H52L48%20114H0Z%22%20fill%3D%22%232f8fe0%22/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&family=Barlow+Condensed:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;--jog:light-dark(#b8331a,#7d2412);--step:light-dark(#0b5c68,#08434d);--sun:#ffe3a3;--pool:light-dark(#0a69ab,#0a3d63);--bg:light-dark(#fff,#1a0d09);--ink:light-dark(#2a120b,#fbeee9);--soft:light-dark(#75584f,#c9aba1);--line:light-dark(#ead9d3,#432820);--act:light-dark(#b8331a,#ffb59f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip}
+button{font:600 17px/1.2 Barlow,system-ui,sans-serif;min-height:48px;padding:0 20px;border-radius:24px;border:0;cursor:pointer;color:inherit;background:none;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px;box-shadow:0 0 0 2px #2a120b}
+h1,h2,p{margin:0}h2{font-size:24px;line-height:1.15}[hidden]{display:none!important}
+.in{max-width:680px;margin:auto;padding-inline:20px}
+section{min-height:100vh;min-height:100dvh;padding-top:calc(24px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
+.plans{display:flex;border:1.5px solid var(--act);border-radius:24px;padding:3px}
+.plans button{min-height:44px;padding:0 16px;border-radius:20px;color:var(--act)}.plans [aria-pressed=true]{background:var(--act);color:var(--bg)}
+#agenda .plans{margin-top:12px}.plans button{flex:1}
+nav{position:fixed;inset:auto 0 0;z-index:2;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{max-width:680px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav button{min-height:64px;padding:8px 2px 6px;border-radius:0;font-size:14px;color:var(--soft);display:grid;justify-items:center;align-content:center;gap:4px;font-variant-numeric:tabular-nums}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav [aria-current]{color:var(--act)}nav [aria-current] svg{stroke-width:2.6}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.sport{color:#fff}#stage{background:var(--jog)}#swim{background:var(--pool)}
+.sport .in{display:flex;flex-direction:column;min-height:calc(100dvh - 120px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
+#stage.walk{background:var(--step)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.top{min-height:50px}.top h1{font-size:24px;line-height:1.15}.top b{font-size:17px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border-radius:26px;padding:4px;margin-top:12px;background:var(--line)}
+.seg button{min-height:44px;border-radius:22px}.seg [aria-current]{background:var(--act);color:var(--bg)}
+.sport .seg{background:#00000033}.sport .seg [aria-current]{background:#fff;color:#2a120b}
+#sound{border:1.5px solid #ffffff80;width:50px;height:50px;padding:0;display:grid;place-items:center;border-radius:50%}
+#sound svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
+.name{font-size:28px;font-weight:700;line-height:1.15;margin-top:24px}
+.clock{font:700 clamp(112px,40vw,230px)/.95 "Barlow Condensed","Arial Narrow",system-ui,sans-serif;font-variant-numeric:tabular-nums;margin-left:-.03em}
+.clock.long{font-size:clamp(84px,29vw,180px)}.clock small{font-size:.45em}#best{white-space:nowrap}#best.long{font-size:clamp(66px,22vw,150px)}.clock.plan{font-size:clamp(56px,17vw,112px);line-height:1.15;white-space:nowrap}
+.next{font-size:19px;min-height:28px}
+.strip{display:flex;align-items:flex-end;gap:3px;flex:1 1 64px;min-height:64px;max-height:200px;margin:20px 0 24px}
+.strip i{height:100%;background:var(--sun);border-radius:4px}
+.strip i.w{height:36%;background:#ffffff80}
+.strip.on i.todo{opacity:.4}.strip i.now{background:#fff;opacity:1}
+.keys{display:flex;gap:10px}
+.keys button{min-height:60px;font-size:19px;border-radius:30px;border:1.5px solid #ffffff80}
+.keys .main{flex:1;background:#fff;color:#2a120b;border:0;font-weight:700;font-size:21px}
+#when{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:18px}
+#when label{font-weight:600}
+#when input{font:600 17px Barlow,system-ui,sans-serif;min-height:48px;padding:0 14px;color:#fff;color-scheme:dark;background:#00000030;border:1.5px solid #ffffff80;border-radius:12px}
+#auto{padding:0 8px;text-decoration:underline;text-underline-offset:3px;font-size:16px}
+#note{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--sun);color:#2a120b;font-size:16px;font-weight:600}
+.hint{font-size:15px;margin-top:14px}
+</style>
+<main>
+<section id="stage" class="sport"><div class="in">
+  <div class="top"><h1 id="which">Corrida 5 km</h1><button id="sound" aria-label="Som" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button></div>
+  <div class="seg" role="group" aria-label="Telas do esporte"><button data-view="stage" aria-current="page">Treino</button><button data-view="plan">Lista</button></div>
+  <p id="name" class="name" aria-live="polite">Treino 1</p>
+  <div id="clock" class="clock plan" role="timer">8× 1 min</div>
+  <p id="next" class="next">+ 2 min caminhada</p>
+  <div id="strip" class="strip" role="img" aria-label="Blocos do treino: barras altas para correr, baixas para caminhar"></div>
+  <div class="keys"><button id="main" class="main">Iniciar</button><button id="side" hidden>Pular</button></div>
+  <div id="when"><label for="day">Data deste treino</label><input id="day" type="date"><button id="auto" hidden>Voltar ao automático</button></div>
+  <p id="note" role="status" hidden></p>
+  <p id="hint" class="hint">Deixe a tela ligada durante o treino: com ela apagada, a contagem continua certa, mas o aviso sonoro não toca.</p>
+</div></section>
+
+<style>
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.bar{height:10px;border-radius:5px;background:var(--line);margin:14px 0 10px;overflow:hidden}.bar i{display:block;height:100%;background:var(--act)}
+#how{font-size:16px;color:var(--soft)}#how b{color:var(--ink)}
+#days{border:0;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#days legend{font-weight:600;padding:0;margin-bottom:8px}
+#days button{padding:0;min-height:46px;font-size:16px;border-radius:12px;border:1.5px solid var(--line)}#days button[aria-pressed=true]{background:var(--act);border-color:var(--act);color:var(--bg)}
+#begin{display:flex;align-items:center;gap:12px;margin:14px 0 8px}#begin label{font-weight:600}#begin input{font:16px Barlow,system-ui,sans-serif;min-height:46px;padding:0 12px;color:inherit;background:var(--bg);border:1.5px solid var(--soft);border-radius:12px}
+#end{font-size:16px;color:var(--soft)}#tip{font-size:16px;font-weight:600;margin-top:8px}#tip:empty{display:none}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line)}
+.list .tick{flex:none;width:48px;height:56px;padding:0;display:grid;place-items:center}
+.list .tick::before{content:"";width:26px;height:26px;border-radius:50%;border:2px solid var(--soft)}
+.list .done .tick::before{content:"✓";border-color:var(--act);background:var(--act);color:var(--bg);font:700 17px/23px system-ui;text-align:center}
+.list .pick{flex:1;text-align:start;padding:10px 8px;border-radius:8px;min-height:64px}
+.list .pick span{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.list .sel .pick{color:var(--act)}
+.list .done .pick{font-weight:400}
+</style>
+<section id="plan" hidden><div class="in">
+  <div class="top"><h1 id="which2">Corrida 5 km</h1><b id="count">0 de 30 feitos</b></div>
+  <div class="seg" role="group" aria-label="Telas do esporte"><button data-view="stage">Treino</button><button data-view="plan" aria-current="page">Lista</button></div>
+  <div id="bar" class="bar"><i style="width:0"></i></div>
+  <p id="how" hidden><b>Leve</b>: dá para conversar enquanto corre. <b>Firme</b>: um pouco mais forte, sem ser no limite.</p>
+  <p id="tip" role="status"></p>
+  <ul id="list" class="list"></ul>
+</div></section>
+
+<style>
+.water{--act:light-dark(#0a69ab,#8fd0ff);--soft:light-dark(#4f6777,#a3bccb);--line:light-dark(#d3e2ec,#1f3646);--ink:light-dark(#0c2434,#eaf4fb);--bg:light-dark(#fff,#0a1720)}
+.list input{width:150px;min-height:46px;padding:0 10px;font:600 16px Barlow,system-ui,sans-serif;color:inherit;background:var(--bg);border:1.5px solid var(--soft);border-radius:12px}
+#swimdays{border:0;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#swimdays legend{font-weight:600;padding:0;margin-bottom:8px}
+#swimdays button{padding:0;min-height:46px;font-size:16px;border-radius:12px;border:1.5px solid var(--line)}#swimdays button[aria-pressed=true]{background:#0a69ab;border-color:#0a69ab;color:#fff}
+#next5 .sw b{color:light-dark(#0a69ab,#8fd0ff)}
+</style>
+<section id="swim" class="sport" hidden><div class="in">
+  <div class="top"><h1>Natação</h1></div>
+  <div class="seg" role="group" aria-label="Telas do esporte"><button data-view="swim" aria-current="page">Treino</button><button data-view="steps">Lista</button></div>
+  <p class="name">Meu recorde</p>
+  <div id="best" class="clock">25<small> m</small></div>
+  <p id="left" class="next"></p>
+  <div id="climb" class="strip" role="img"></div>
+  <div class="keys"><button id="add" class="main"></button></div>
+  <p id="when2" class="hint"></p>
+</div></section>
+<section id="steps" hidden><div class="in">
+  <div class="top"><h1>Natação</h1><b id="count2"></b></div>
+  <div class="seg" role="group" aria-label="Telas do esporte"><button data-view="swim">Treino</button><button data-view="steps" aria-current="page">Lista</button></div>
+  <div id="bar2" class="bar"><i></i></div>
+  <ul id="marks" class="list"></ul>
+</div></section>
+
+<style>
+#next5{list-style:none;margin:10px 0 0;padding:0}#next5 li{border-top:1px solid var(--line)}
+#next5 button{width:100%;display:flex;align-items:center;gap:16px;text-align:start;padding:12px 4px;border-radius:8px;min-height:64px}
+#next5 b{flex:none;width:92px;color:var(--act)}#next5 span{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+#agenda h3{font-size:19px;margin:28px 0 0}#dtip{font-size:16px;font-weight:600;margin-top:12px}#dtip:empty{display:none}
+</style>
+<section id="agenda" hidden><div class="in">
+  <h2>Agenda</h2>
+  <fieldset id="days"><legend>Meus dias de corrida</legend></fieldset>
+  <div id="begin"><label for="from">Início</label><input id="from" type="date"></div>
+  <p id="end"></p>
+  <p id="dtip" role="status"></p>
+  <fieldset id="swimdays"><legend>Meus dias de natação</legend></fieldset>
+  <h3>Próximos treinos</h3>
+  <ul id="next5"></ul>
+  <h3>Meu plano de corrida</h3>
+  <div class="plans" role="group" aria-label="Plano"><button data-plan="5">5 km</button><button data-plan="10">10 km</button></div>
+</div></section>
+
+<style>
+#data{padding-block:32px 48px}
+#brand{display:flex;align-items:center;gap:14px;margin-bottom:28px}#brand svg{width:60px;height:60px;border-radius:14px}#brand h1{font-size:32px;line-height:1.05}
+#data p{margin-top:8px;color:var(--soft)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+#data button{border:1.5px solid var(--act);color:var(--act)}
+#data button.fill{background:var(--act);color:var(--bg)}
+#data textarea{display:block;width:100%;margin-top:6px;padding:12px;font:16px/1.4 ui-monospace,monospace;color:inherit;background:var(--bg);border:1.5px solid var(--soft);border-radius:10px;resize:vertical}
+#data label{display:block;margin-top:24px;font-weight:600}
+#data #msg{color:var(--ink);font-weight:600;min-height:25px;margin-top:14px}
+</style>
+<section id="data" hidden><div class="in">
+  <div id="brand"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#111214"/><g transform="translate(28 26) scale(.8) skewX(-14)" fill="none" stroke="#fff" stroke-width="15"><path d="M4 8H36V36H11V65H44"/><path d="M52 8H86L66 72"/></g><path d="M0 94H76L72 102H0Z" fill="#f0482a"/><path d="M0 106H52L48 114H0Z" fill="#2f8fe0"/></svg><h1>Meta27</h1></div>
+  <h2>Levar para outro celular</h2>
+  <p>O código leva a corrida e a natação. Seu progresso fica salvo só neste navegador. Exporte de vez em quando: se os dados do navegador forem apagados, é o que traz tudo de volta.</p>
+  <div class="row"><button id="copy" class="fill">Copiar código</button><button id="save">Baixar arquivo</button></div>
+  <label for="code">No outro celular, cole o código aqui</label>
+  <textarea id="code" rows="3" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+  <div class="row"><button id="load">Importar código</button><button id="open">Abrir arquivo</button><input id="file" type="file" accept=".json,.txt,application/json,text/plain" hidden></div>
+  <p id="msg" role="status"></p>
+</div></section>
+</main>
+<nav aria-label="Telas"><div><button data-tab="stage" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.500" cy="4.500" r="2"/><path d="M6 9l4-2.500 4 1.500-3 5 3.500 3-1 5M11 13l-2 3.500-5 .5M14 8l2 3h3.500"/></svg><span>Corrida</span></button><button data-tab="swim"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.500" cy="8" r="2.200"/><path d="M4 12.500l6-6 5.500 6M2.500 16.500c1.600 0 1.600 1.300 3.200 1.300s1.600-1.300 3.200-1.300 1.600 1.300 3.200 1.300 1.600-1.300 3.200-1.300 1.600 1.300 3.200 1.300 1.600-1.300 3-1.300M4 21h16"/></svg><span>Natação</span></button><button data-tab="agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 2.500V6M16 2.500V6"/></svg><span>Agenda</span></button><button data-tab="data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4"/></svg><span>Dados</span></button></div></nav>
+<script>
+{
+const $ = id => document.getElementById(id), KEY = p => 'projeto' + p + 'km';
+// [fase, repetições, min correndo, min caminhando, firme]
+const PLANS = {
+ 5: ((A, R, C) => [
+ [A,8,1,2],[A,8,1,2],[A,10,1,2],[A,6,2,2],[A,7,2,2],
+ [A,8,2,2],[A,5,3,2],[A,6,3,2],[A,6,3,2],[R,4,5,2],
+ [R,4,5,2],[R,5,5,2],[R,3,7,2],[R,3,8,2],[R,3,8,2],
+ [R,2,10,3],[R,3,8,2],[R,2,12,3],[C,1,15,0],[C,2,12,2],
+ [C,1,20,0],[C,1,20,0],[C,2,15,2],[C,1,25,0],[C,1,25,0],[C,1,30,0],[C,1,35,0],[C,1,25,0],[C,1,30,0],['Meta',1,0,0]
+].map(([phase, reps, run, walk], i) => ({ n: i + 1, phase, reps, run, walk, verb: phase === A ? 'Trote' : 'Corrida', between: phase === C, goal: i === 29 })))('Adaptação', 'Resistência', 'Corrida contínua'),
+ 10: ((A, R, C, F) => [
+ [A,1,25,0],[A,2,17,2],[A,1,25,0],[A,2,19,2],[A,1,28,0],[A,2,21,2],[A,1,20,0],[A,1,35,0],[A,1,30,0],[A,3,15,2],
+ [R,4,5,2,F],[R,2,25,2],[R,1,30,0],[R,3,18,2],[R,1,25,0],[R,1,40,0],[R,5,5,2,F],[R,2,28,2],[R,1,35,0],[R,3,20,2],
+ [C,3,8,2,F],[C,2,32,2],[C,1,30,0],[C,1,45,0],[C,1,30,0],[C,2,35,2],[C,3,10,2,F],[C,1,50,0],[C,1,20,0],['Meta',1,0,0]
+].map(([phase, reps, run, walk, hard], i) => ({ n: i + 1, phase, reps, run, walk, verb: hard ? 'Corrida firme' : 'Corrida leve', between: true, goal: i === 29 })))('Base', 'Volume', 'Rumo aos 10 km', true)
+};
+
+// done: {número do treino: dia em que foi feito}; run: {n, start, paused}
+// Um estado para cada plano, cada um com a sua chave no navegador
+const fresh = () => ({ done: {}, run: null, pick: null, sound: true, from: '', days: [2, 4], moved: {}, due: null, note: null });
+const ST = { 5: { ...fresh(), from: '2026-12-29', moved: { 2: '2027-01-05' } }, 10: fresh() };
+// Natação: cada etapa concluída guarda o dia; os 25 m vêm feitos e sem data
+const SW = { v: 2, days: [], marks: { 25: '' } };
+const STEPS = [25, 50, 100, 200, 400, 600, 800, 1000, 1250, 1500, 1750, 2000];
+const GOALS = [1000, 2000]; // primeira meta e meta final, em metros
+let P = 5, S = ST[5], PLAN = PLANS[5], kept = true;
+const read = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const store = () => { try { for (const p of [5, 10]) localStorage.setItem(KEY(p), JSON.stringify(ST[p])); localStorage.setItem('projeto-plano', P); localStorage.setItem('projeto-natacao', JSON.stringify(SW)); kept = true; } catch { kept = false; } };
+const p2 = n => String(n).padStart(2, '0');
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()); };
+const say = s => { const [y, m, d] = s.split('-').map(Number); return ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][new Date(y, m - 1, d).getDay()] + ', ' + p2(d) + '/' + p2(m); };
+const mmss = secs => { const s = Math.max(0, secs); return Math.floor(s / 60) + ':' + p2(s % 60); };
+const jogName = w => w.verb;
+// Agenda: os treinos que faltam ocupam, em ordem, os próximos dias de treino
+const isDay = s => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s + 'T12:00'));
+const plus = (s, k) => { const [y, m, d] = s.split('-').map(Number), x = new Date(y, m - 1, d + k); return x.getFullYear() + '-' + p2(x.getMonth() + 1) + '-' + p2(x.getDate()); };
+const weekday = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d).getDay(); };
+const later = (a, b) => (a > b ? a : b);
+let D = {}, warn = '';
+// Sem data de início, os 10 km começam depois do último treino dos 5 km
+const chained = p => p === 10 && !ST[10].from && !Object.keys(ST[10].done).length;
+const schedule = (p = P) => {
+  const S = ST[p], PLAN = PLANS[p];
+  let base = S.from;
+  if (chained(p)) { const end = [...Object.values(ST[5].done), schedule(5).last || ''].sort().pop(); base = end ? plus(end, 2) : ''; }
+  const did = Object.values(S.done).sort().pop(), rest = S.days.some(x => S.days.includes((x + 1) % 7)) ? 1 : 2, out = {};
+  if (!base && !did) return out;
+  let at = later(today(), base || '');
+  if (did) at = later(at, plus(did, rest)); // um dia de descanso, a não ser que haja dias seguidos na escolha
+  for (const w of PLAN) {
+    if (S.done[w.n]) continue;
+    const mine = S.moved[w.n], floor = later(today(), out.last ? plus(out.last, 1) : '');
+    let day = mine && mine >= floor ? mine : at;
+    if (day !== mine) while (!S.days.includes(weekday(day))) day = plus(day, 1);
+    out[w.n] = out.last = day; at = plus(day, rest);
+  }
+  return out;
+};
+const dateOf = w => S.done[w.n] || D[w.n] || '';
+const replan = () => {
+  D = schedule(); const nx = PLAN.find(w => !S.done[w.n]);
+  if (S.note && S.note.n !== nx?.n) S.note = null;
+  if (nx && S.due?.n === nx.n && S.due.date && S.due.date < today()) S.note = { n: nx.n, was: S.due.date };
+  S.due = nx && !chained(P) ? { n: nx.n, date: D[nx.n] || '' } : null;
+};
+const title = w => w.goal ? 'Primeiros ' + P + ' km contínuos' : (w.reps > 1 ? w.reps + '× ' : '') + w.run + ' min ' + jogName(w).toLowerCase() + (w.walk ? ' + ' + w.walk + ' min caminhada' : '');
+const blocks = w => {
+  if (w.goal) return [{ jog: true, min: 1, open: true }];
+  const out = [];
+  for (let i = 0; i < w.reps; i++) { out.push({ jog: true, min: w.run }); if (w.walk && (!w.between || i < w.reps - 1)) out.push({ jog: false, min: w.walk }); }
+  return out;
+};
+const current = () => PLAN[(S.run?.n ?? S.pick ?? PLAN.find(w => !S.done[w.n])?.n ?? 0) - 1] ?? null;
+// Posição pelo relógio do celular: continua certa mesmo com a tela apagada
+const live = () => {
+  if (!S.run) return null;
+  const list = blocks(PLAN[S.run.n - 1]), spent = Math.max(0, (S.run.paused ?? Date.now()) - S.run.start);
+  let from = 0;
+  for (let i = 0; i < list.length; i++) {
+    const end = list[i].open ? Infinity : from + list[i].min * 60000;
+    if (spent < end) return { list, i, now: list[i], spent, end, left: end - spent };
+    from = end;
+  }
+  return { list, i: list.length, now: null, spent };
+};
+
+// Sons curtos e, onde houver, vibração
+let audio, lock, lastBlock = null, lastSec = null;
+const wake = () => { try { audio ??= new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch {} };
+const beep = (hz, at = 0, len = .16) => {
+  if (!S.sound || !audio) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+  o.frequency.value = hz; g.gain.setValueAtTime(.5, t); g.gain.exponentialRampToValueAtTime(.001, t + len);
+  o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len);
+};
+const buzz = p => { try { navigator.vibrate?.(p); } catch {} };
+const cue = l => {
+  if (!l.now) { [0, .2, .4].forEach((t, i) => beep(660 + i * 220, t, .3)); buzz([300, 100, 300, 100, 500]); }
+  else if (l.now.jog) { beep(1046, 0, .2); beep(1046, .25, .35); buzz([200, 100, 200]); }
+  else { beep(440, 0, .6); buzz(600); }
+};
+const awake = async on => {
+  try {
+    if (on && !lock && document.visibilityState === 'visible') { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); }
+    else if (!on && lock) { await lock.release(); lock = null; }
+  } catch {}
+};
+
+const setPlan = p => {
+  if (p === P) return;
+  if (S.run) { warn = 'Termine ou encerre este treino antes de trocar de plano.'; go('stage'); return paint(); }
+  P = p; S = ST[p]; PLAN = PLANS[p]; $('tip').textContent = $('dtip').textContent = ''; all();
+};
+document.querySelector('main').addEventListener('click', e => { const v = e.target.closest('[data-view]'); if (v) return go(v.dataset.view); const b = e.target.closest('[data-plan]'); if (b) setPlan(+b.dataset.plan); });
+let tab = 'stage';
+const go = id => {
+  tab = id;
+  for (const x of ['stage', 'plan', 'swim', 'steps', 'agenda', 'data']) $(x).hidden = x !== id;
+  const main = { plan: 'stage', steps: 'swim' }[id] ?? id;
+  document.querySelectorAll('nav button').forEach(b => b.dataset.tab === main ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  document.body.classList.toggle('water', main === 'swim');
+  document.body.style.background = id === 'stage' ? 'var(--' + ($('stage').classList.contains('walk') ? 'step' : 'jog') + ')' : id === 'swim' ? 'var(--pool)' : '';
+  scrollTo(0, 0);
+  if (id === 'plan') { const li = $('list').querySelector('.sel'); if (li && li.getBoundingClientRect().bottom > innerHeight - 100) li.scrollIntoView({ block: 'center' }); }
+};
+document.querySelector('nav').onclick = e => { const b = e.target.closest('button'); if (b) go(b.dataset.tab); };
+const paint = () => {
+  const w = current(), l = live(), now = l?.now, list = l ? l.list : w ? blocks(w) : [];
+  $('stage').classList.toggle('walk', !!now && !now.jog);
+  if (tab === 'stage') document.body.style.background = 'var(--' + (now && !now.jog ? 'step' : 'jog') + ')';
+  $('clock').classList.toggle('plan', !now);
+  const name = !w ? 'Plano completo' : !l ? 'Treino ' + w.n + ' · ' + (S.done[w.n] ? 'feito ' : '') + (dateOf(w) ? say(dateOf(w)) : 'sem data') : !now ? 'Treino ' + w.n
+    : (now.jog ? jogName(w) : 'Caminhada') + (list.length > 1 ? ' · ' + (l.i + 1) + ' de ' + list.length : '') + (S.run.paused ? ' · pausado' : '');
+  if ($('name').textContent !== name) $('name').textContent = name;
+  $('clock').textContent = !w ? '30 de 30' : now ? mmss(now.open ? Math.floor(l.spent / 1000) : Math.ceil(l.left / 1000)) : l ? 'Completo' : w.goal ? P + ' km' : (w.reps > 1 ? w.reps + '× ' : '') + w.run + ' min';
+  $('clock').classList.toggle('long', $('clock').textContent.length > 4);
+  const label = document.querySelector('nav span'), live1 = now && tab !== 'stage' ? $('clock').textContent : 'Corrida'; if (label.textContent !== live1) label.textContent = live1;
+  const after = l?.list[l.i + 1];
+  $('next').textContent = !w ? 'Todos os treinos feitos' : now ? (now.open ? 'Ritmo leve' : after ? 'Depois: ' + after.min + ' min ' + (after.jog ? jogName(w).toLowerCase() : 'caminhada') : 'Último bloco')
+    : l ? w.run * w.reps + ' min de corrida no total' : w.goal ? 'Ritmo leve, somente se estiver preparado' : jogName(w) + (w.walk ? ' + ' + w.walk + ' min caminhada' + (w.between ? ' entre blocos' : '') : ' sem parar');
+  $('strip').classList.toggle('on', !!l);
+  $('strip').innerHTML = list.map((b, i) => `<i style="flex:${b.min}" class="${b.jog ? '' : 'w '}${l && i === l.i ? 'now' : l && i > l.i ? 'todo' : ''}"></i>`).join('');
+  $('main').textContent = !w ? (P === 5 ? 'Ir para os 10 km' : 'Recomeçar plano') : !l ? 'Iniciar' : !now ? 'Marcar como feito' : S.run.paused ? 'Retomar' : 'Pausar';
+  $('side').hidden = !l; $('side').textContent = !now ? 'Descartar' : S.run.paused ? 'Encerrar' : now.open ? 'Terminei' : 'Pular';
+  $('when').hidden = !!l || !w; if (w && document.activeElement !== $('day')) $('day').value = dateOf(w);
+  $('auto').hidden = !w || !!S.done[w.n] || S.moved[w.n] !== D[w.n] || !D[w.n];
+  $('note').hidden = !!l || !(S.note || warn); if (warn) $('note').textContent = warn; else if (S.note) $('note').textContent = 'O treino ' + S.note.n + ' era ' + say(S.note.was) + '. Passou para ' + say(D[S.note.n]) + ' e os seguintes foram ajustados.';
+  $('hint').hidden = !!l && !now;
+  $('sound').setAttribute('aria-pressed', S.sound);
+};
+const rows = () => {
+  const w = current(), n = Object.keys(S.done).length;
+  $('count').textContent = n + ' de 30 feitos'; $('bar').firstElementChild.style.width = n / 30 * 100 + '%';
+  const names = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], last = [...PLAN].reverse().find(x => !S.done[x.n]);
+  if (!$('days').querySelector('button')) $('days').insertAdjacentHTML('beforeend', [1, 2, 3, 4, 5, 6, 0].map(i => `<button type="button" data-day="${i}">${names[i]}</button>`).join(''));
+  $('days').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', S.days.includes(+b.dataset.day)));
+  $('which').textContent = $('which2').textContent = 'Corrida ' + P + ' km'; $('how').hidden = P !== 10; document.querySelectorAll('[data-plan]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.plan === P));
+  $('begin').querySelector('label').textContent = n ? 'Retomar a partir de' : 'Início'; if (document.activeElement !== $('from')) $('from').value = S.from;
+  $('days').querySelector('legend').textContent = 'Meus dias de corrida: ' + S.days.length + ' por semana';
+  $('end').textContent = !last ? '' : D[last.n] ? 'Nesse ritmo, o último treino cai em ' + say(D[last.n]) + '/' + D[last.n].slice(0, 4) + '.' : 'Escolha o início para ver as datas.';
+  if (chained(P)) $('end').textContent = 'Começa sozinho depois do plano de 5 km. Se quiser outra data, escolha o início. ' + $('end').textContent;
+  const run = PLAN.filter(x => !S.done[x.n]).slice(0, 8).map(x => ({ at: D[x.n] || '', html: `<li><button data-pick="${x.n}"><b>${D[x.n] ? say(D[x.n]) : 'Treino ' + x.n}</b><div>${title(x)}<span>Corrida, treino ${x.n}</span></div></button></li>` }));
+  const swim = swimDates().map(d => ({ at: d, html: `<li class="sw"><button data-pool="1"><b>${say(d)}</b><div>Natação<span>Meta: ${num(swimAim())} m</span></div></button></li>` }));
+  $('next5').innerHTML = [...run, ...swim].sort((a, b) => a.at.localeCompare(b.at)).slice(0, 8).map(x => x.html).join('') || '<li>Todos os treinos feitos.</li>';
+  $('list').innerHTML = PLAN.map(x => { const d = S.done[x.n]; return `<li class="${d ? 'done ' : ''}${x === w ? 'sel' : ''}"><button class="tick" data-tick="${x.n}" aria-pressed="${!!d}" aria-label="Treino ${x.n} feito"></button><button class="pick" data-pick="${x.n}"${x === w ? ' aria-current="true"' : ''}>${title(x)}<span>Treino ${x.n} · ${d ? 'feito ' + say(d) : dateOf(x) ? say(dateOf(x)) : 'sem data'}</span></button></li>`; }).join('');
+};
+const num = n => n.toLocaleString('pt-BR');
+const names7 = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const swimDates = () => { // próximas 3 semanas
+  const out = []; let d = today();
+  for (let i = 0; i < 21; i++, d = plus(d, 1)) if (SW.days.includes(weekday(d))) out.push(d);
+  return out;
+};
+const swimBest = () => Math.max(0, ...Object.keys(SW.marks).map(Number));
+const swimAim = () => GOALS.find(x => x > swimBest()) ?? GOALS[1];
+const swimPaint = () => {
+  const best = swimBest(), to = swimAim(), next = STEPS.find(m => m > best), n = STEPS.filter(m => m in SW.marks).length, day = swimDates()[0];
+  $('best').classList.toggle('long', best >= 1000); $('best').innerHTML = num(best) + '<small> m</small>';
+  $('left').textContent = best >= GOALS[1] ? 'Meta de 2027 batida: ' + num(GOALS[1]) + ' m!' : (to === GOALS[0] ? 'Primeira meta: ' : 'Meta final: ') + num(to) + ' m. Faltam ' + num(to - best) + '\u00a0m.';
+  $('climb').innerHTML = STEPS.map((m, i) => `<i style="flex:1;height:${20 + i / 11 * 80}%${m in SW.marks || m === next ? '' : ';opacity:.4'}" class="${m === next ? 'now' : ''}"></i>`).join('');
+  $('climb').setAttribute('aria-label', n + ' de ' + STEPS.length + ' etapas concluídas');
+  $('add').parentNode.hidden = !next; $('add').textContent = next ? 'Concluí os ' + num(next) + ' m' : '';
+  $('when2').textContent = day ? 'Próxima natação: ' + (day === today() ? 'hoje' : say(day)) + '.' : 'Escolha seus dias de natação na Agenda.';
+  $('count2').textContent = n + ' de ' + STEPS.length + ' feitas'; $('bar2').firstElementChild.style.width = n / STEPS.length * 100 + '%';
+  $('marks').innerHTML = STEPS.map(m => {
+    const ok = m in SW.marks, d = SW.marks[m], note = [m === next ? 'Próxima' : '', m === GOALS[0] ? '1ª meta' : m === GOALS[1] ? 'Meta final' : ''].filter(Boolean).join(' · ');
+    return `<li class="${ok ? 'done' : m === next ? 'sel' : ''}"><button class="tick" data-m="${m}" aria-pressed="${ok}" aria-label="${num(m)} m"></button><button class="pick" data-m="${m}">${num(m)} m<span>${ok ? (d ? 'Concluída' : 'Pôr data') : note || 'A fazer'}</span></button>`
+      + (ok ? `<input type="date" data-day="${m}" value="${d}" max="${today()}" aria-label="Data em que concluí ${num(m)} m">` : '') + '</li>';
+  }).join('');
+  if (!$('swimdays').querySelector('button')) $('swimdays').insertAdjacentHTML('beforeend', [1, 2, 3, 4, 5, 6, 0].map(i => `<button type="button" data-sday="${i}">${names7[i]}</button>`).join(''));
+  $('swimdays').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', SW.days.includes(+b.dataset.sday)));
+  $('swimdays').querySelector('legend').textContent = 'Meus dias de natação' + (SW.days.length ? ': ' + SW.days.length + ' por semana' : '');
+};
+const reach = m => { // conclui a etapa e as anteriores
+  for (const x of STEPS) if (x <= m && !(x in SW.marks)) SW.marks[x] = today();
+  all();
+};
+const all = () => { warn = ''; replan(); store(); paint(); rows(); swimPaint(); if (!kept) { warn = 'Este navegador não está salvando os dados. Copie o código em Dados antes de fechar.'; paint(); } };
+const msg = t => { $('msg').textContent = t; };
+
+let timer;
+const tick = () => {
+  const l = live();
+  if (!l || S.run.paused) return stopTick();
+  if (l.i !== lastBlock) { if (lastBlock !== null) cue(l); lastBlock = l.i; lastSec = null; }
+  if (l.now && !l.now.open) { const s = Math.ceil(l.left / 1000); if (s !== lastSec && s <= 3) beep(780, 0, .09); lastSec = s; }
+  paint();
+  if (!l.now) stopTick();
+};
+const stopTick = () => { clearInterval(timer); timer = null; awake(false); };
+const startTick = () => { clearInterval(timer); lastBlock = live()?.i ?? null; timer = setInterval(tick, 200); awake(true); };
+const mark = n => { S.done[n] = today(); if (S.pick === n) S.pick = null; };
+
+$('main').onclick = () => {
+  wake(); const w = current(), l = live();
+  if (!w && P === 5) return setPlan(10);
+  if (!w) { S.done = {}; S.moved = {}; S.pick = null; S.from = today(); }
+  else if (!l) { S.run = { n: w.n, start: Date.now(), paused: null }; startTick(); cue(live()); }
+  else if (!l.now) { mark(w.n); S.run = null; S.pick = null; }
+  else if (S.run.paused) { S.run.start += Date.now() - S.run.paused; S.run.paused = null; startTick(); }
+  else { S.run.paused = Date.now(); stopTick(); }
+  all();
+};
+$('side').onclick = () => {
+  wake(); const l = live(); if (!l) return;
+  if (!l.now || S.run.paused) { S.run = null; stopTick(); }
+  else if (l.now.open) { mark(S.run.n); S.run = null; S.pick = null; stopTick(); }
+  else { S.run.start -= l.left; tick(); }
+  all();
+};
+$('sound').onclick = () => { ST[5].sound = ST[10].sound = !S.sound; wake(); beep(880); all(); };
+$('list').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.tick) { const n = +b.dataset.tick; if (S.done[n]) delete S.done[n]; else { mark(n); delete S.moved[n]; } tip(S.done[n] ? 'Treino ' + n + ' marcado como feito hoje. Foi em outro dia? Toque no nome dele e mude a data.' : ''); all(); $('list').querySelector(`[data-tick="${n}"]`).focus({ preventScroll: true }); }
+  else if (S.run) go('stage');
+  else { S.pick = +b.dataset.pick; all(); go('stage'); }
+};
+$('next5').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.pool) return go('swim'); if (!S.run) { S.pick = +b.dataset.pick; all(); } go('stage'); };
+const dtip = t => { $('dtip').textContent = t; };
+const tip = t => { $('tip').textContent = t; };
+$('days').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const day = +b.dataset.day;
+  if (S.days.includes(day) && S.days.length === 1) return dtip('Deixe pelo menos 1 dia marcado.');
+  S.days = S.days.includes(day) ? S.days.filter(x => x !== day) : [...S.days, day]; S.moved = {}; S.note = null;
+  const n = S.days.length, close = S.days.some(x => S.days.includes((x + 1) % 7));
+  dtip(n === 7 ? 'Assim não sobra dia de descanso. Deixe pelo menos 1 ou 2 dias livres.' : n > 3 ? 'São ' + n + ' treinos por semana, e o plano foi pensado para 2. Se cansar ou sentir dor, tire um dia.' : close ? 'Há dias seguidos na sua escolha. Se der, deixe um dia de descanso entre eles.' : '');
+  all();
+};
+$('from').onchange = e => { const v = e.target.value; if (v && !isDay(v)) return; S.from = v; S.note = null; for (const k in S.moved) if (S.moved[k] < v) delete S.moved[k]; all(); };
+$('from').onblur = () => { $('from').value = S.from; };
+$('day').onblur = () => paint();
+// Data de um treino: muda o planejado ou, se já foi feito, o dia em que foi feito
+$('day').onchange = e => {
+  const w = current(), v = e.target.value; if (!w) return;
+  const no = t => { warn = t; paint(); };
+  if (S.done[w.n]) { if (!isDay(v)) return; if (v > today()) return no('Este treino já foi feito: escolha hoje ou um dia que já passou.'); S.done[w.n] = v; }
+  else if (!v) delete S.moved[w.n];
+  else {
+    const before = PLAN.filter(x => x.n < w.n && !S.done[x.n]).pop();
+    if (!isDay(v) || v < today()) return no('Escolha hoje ou um dia que ainda vai chegar.');
+    if (before && D[before.n] && v <= D[before.n]) return no('Escolha um dia depois do treino ' + before.n + ', que está em ' + say(D[before.n]) + '.');
+    S.moved[w.n] = v;
+  }
+  S.note = null; S.due = null; all();
+};
+$('auto').onclick = () => { const w = current(); delete S.moved[w.n]; S.due = null; all(); };
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; if (!S.run) all(); if (timer) { audio?.resume(); awake(true); lastBlock = live()?.i ?? null; tick(); } });
+
+$('add').onclick = () => reach(STEPS.find(m => m > swimBest()));
+$('marks').onclick = e => { // cada bolinha marca e desmarca
+  const b = e.target.closest('[data-m]'); if (!b) return; const m = +b.dataset.m;
+  if (m in SW.marks) delete SW.marks[m]; else if (m > swimBest()) return reach(m); else SW.marks[m] = today();
+  all();
+};
+$('marks').addEventListener('change', e => { // sem redesenhar a lista, para não perder o próximo toque
+  const v = e.target.value, m = e.target.dataset.day; if (v && (!isDay(v) || v > today())) { e.target.value = SW.marks[m]; return; }
+  SW.marks[m] = v; e.target.parentNode.querySelector('span').textContent = v ? 'Concluída' : 'Pôr data'; store();
+});
+$('swimdays').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = +b.dataset.sday; SW.days = SW.days.includes(d) ? SW.days.filter(x => x !== d) : [...SW.days, d]; all(); };
+const takeSwim = d => { // usado ao importar e ao abrir: só entra o que for válido
+  if (!d || typeof d !== 'object') return 0; const old = Object.keys(SW.marks).length;
+  if (Array.isArray(d.days)) SW.days = [...new Set(d.days.filter(x => Number.isInteger(x) && x >= 0 && x < 7))];
+  if (d.v === 2 && d.marks && !(25 in d.marks) && !SW.marks[25]) delete SW.marks[25];
+  const add = (m, day) => { if (isDay(day) && (!SW.marks[m] || day < SW.marks[m])) SW.marks[m] = day; };
+  if (d.marks && typeof d.marks === 'object') for (const m of STEPS) add(m, d.marks[m]);
+  // registros da versão anterior viram etapas
+  for (const x of Array.isArray(d.log) ? d.log : []) for (const m of STEPS) if (m > 25 && m <= ((d.mode === 'total' ? x?.total : x?.long) || 0)) add(m, x.date);
+  return Object.keys(SW.marks).length - old;
+};
+
+// Exportar e importar
+const part = p => { const { done, from, days, moved } = ST[p]; return { done, from, days, moved }; };
+const pack = () => JSON.stringify({ app: 'projeto5km', v: 2, ...part(5), p10: part(10), swim: SW });
+const take = (p, d) => { // devolve quantos treinos novos entraram
+  const S = ST[p]; let n = 0;
+  if (!d || typeof d.done !== 'object' || !d.done) return 0;
+  for (const w of PLANS[p]) { const day = d.done[w.n]; if (isDay(day)) { if (!S.done[w.n]) n++; S.done[w.n] = day; } }
+  if (d.from === '' || isDay(d.from)) S.from = d.from;
+  if (Array.isArray(d.days) && d.days.length > 0 && new Set(d.days).size === d.days.length && d.days.every(x => Number.isInteger(x) && x >= 0 && x < 7)) S.days = d.days;
+  if (d.moved && typeof d.moved === 'object') { S.moved = {}; for (const w of PLANS[p]) if (isDay(d.moved[w.n])) S.moved[w.n] = d.moved[w.n]; }
+  S.note = S.due = null; return n;
+};
+const unpack = text => {
+  let d; try { d = JSON.parse(text.trim()); } catch { return msg('Não consegui ler. Copie o código inteiro e tente de novo.'); }
+  if (!['projeto5km', 'projeto10km'].includes(d?.app) || !d.done || typeof d.done !== 'object') return msg('Isso não é um código do Meta27.');
+  const n = d.app === 'projeto10km' ? take(10, d) : take(5, d) + take(10, d.p10) + takeSwim(d.swim);
+  $('code').value = ''; msg(n ? n + (n > 1 ? ' itens adicionados.' : ' item adicionado.') : 'Agenda importada. Não havia nada novo.'); all();
+};
+$('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(pack()); msg('Código copiado. Mande para o outro celular e cole lá.'); }
+  catch { $('code').value = pack(); $('code').select(); msg('Copie o código que apareceu no campo acima.'); }
+};
+let saver = null; const inClaude = !!window.claude?.use;
+if (inClaude) { $('save').hidden = true; window.claude.use('downloads').then(d => { saver = d; $('save').hidden = !d; }).catch(() => {}); }
+$('save').onclick = async () => {
+  const filename = 'meta27-' + today() + '.json';
+  try {
+    if (saver) await saver.save({ filename, data: pack() });
+    else { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([pack()], { type: 'application/json' })); a.download = filename; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); }
+    msg('Arquivo gerado.');
+  } catch { msg('O arquivo não foi salvo. Use Copiar código.'); }
+};
+$('load').onclick = () => ($('code').value.trim() ? unpack($('code').value) : msg('Cole o código no campo primeiro.'));
+$('open').onclick = () => $('file').click();
+$('file').onchange = async e => { const f = e.target.files[0]; if (f) unpack(await f.text()); e.target.value = ''; };
+
+const hot = window.claude?.hot;
+const start = d => {
+  for (const p of [5, 10]) { const s = read(KEY(p)) ?? d?.ST?.[p] ?? (p === 5 ? d?.S : null); if (s?.done) Object.assign(ST[p], s); }
+  takeSwim(read('projeto-natacao') ?? d?.SW);
+  P = ST[10].run ? 10 : ST[5].run ? 5 : (read('projeto-plano') ?? d?.P) === 10 ? 10 : 5; S = ST[P]; PLAN = PLANS[P];
+  if (d?.code) $('code').value = d.code;
+  if (S.run && !S.run.paused) startTick();
+  replan(); store(); paint(); rows(); swimPaint();
+};
+hot?.snapshot?.(() => ({ ST, P, SW, code: $('code').value }));
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>
