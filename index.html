@@ -22,7 +22,7 @@ h1,h2,p{margin:0}h2{font-size:24px;line-height:1.15}[hidden]{display:none!import
 section{min-height:100vh;min-height:100dvh;padding-top:calc(24px + env(safe-area-inset-top,0px))!important;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))!important}
 .plans{display:flex;border:1.5px solid var(--act);border-radius:24px;padding:3px}
 .plans button{min-height:44px;padding:0 16px;border-radius:20px;color:var(--act)}.plans [aria-pressed=true]{background:var(--act);color:var(--bg)}
-#data .plans{margin-top:0}#pinfo{font-size:16px;color:var(--soft);margin:10px 16px 28px}.plans button{flex:1 1 auto;padding:0 6px;white-space:nowrap}
+#data .plans{margin:0 0 28px}.plans button{flex:1 1 auto;padding:0 6px;white-space:nowrap}
 nav{position:fixed;inset:auto 0 0;z-index:2;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
 nav div{max-width:680px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 nav button{min-height:64px;padding:8px 2px 6px;border-radius:0;font-size:14px;color:var(--soft);display:grid;justify-items:center;align-content:center;gap:4px;font-variant-numeric:tabular-nums}
@@ -176,7 +176,7 @@ nav [aria-current]{color:var(--act)}nav [aria-current] svg{stroke-width:2.6}
 
 <style>
 #next5{list-style:none;margin:10px 0 0;padding:0}#next5 li{border-top:1px solid var(--line)}
-#next5 button{width:100%;display:flex;align-items:center;gap:16px;text-align:start;padding:12px 4px;border-radius:8px;min-height:64px}
+#next5 .nx{display:flex;align-items:center;gap:16px;padding:12px 4px;min-height:64px;font-weight:600;font-size:17px;line-height:1.2}
 #next5 b{flex:none;width:92px;color:var(--act)}#next5 span{display:block;font-weight:400;font-size:15px;color:var(--soft)}
 #cal{--swim:light-dark(#0a69ab,#8fd0ff);margin:4px 0 30px}
 #calh{display:flex;align-items:center}#calh b{flex:1;font-size:19px}#calh b::first-letter{text-transform:uppercase}
@@ -209,7 +209,6 @@ nav [aria-current]{color:var(--act)}nav [aria-current] svg{stroke-width:2.6}
 
 <style>
 #data{--card:light-dark(#f8efec,#2b1711)}
-#brand{display:grid;justify-items:center;text-align:center;padding:12px 0 30px}#brand svg{width:92px;height:92px;border-radius:21px}#brand h1{font-size:32px;line-height:1.1;margin-top:14px}#brand p{color:var(--soft);margin-top:4px}
 #data h2{font-size:17px;color:var(--soft);font-weight:600;margin:0 0 8px 16px}
 .group{background:var(--card);border-radius:20px;overflow:hidden;margin-bottom:26px}
 .group>button{width:100%;display:flex;align-items:center;gap:14px;text-align:start;padding:14px 16px;min-height:72px;border-radius:0;font-size:18px}
@@ -224,14 +223,13 @@ nav [aria-current]{color:var(--act)}nav [aria-current] svg{stroke-width:2.6}
 #login input{width:100%;min-height:50px;padding:0 12px;font:17px Barlow,system-ui,sans-serif;color:inherit;background:var(--bg);border:1.5px solid var(--soft);border-radius:12px}#login #accmsg{color:inherit;font-weight:600;margin-top:12px}#accmsg:empty{display:none}
 #enter{width:100%;margin-top:14px;min-height:52px;background:var(--act);color:var(--bg);font-weight:700}#enter:disabled{opacity:.5}#forgot{width:100%;color:var(--act);font-size:16px}
 #who{display:block;font-size:18px;overflow-wrap:anywhere}#state{color:var(--soft);font-size:16px}
-#msg{font-weight:600;margin:-10px 16px 20px}#msg:empty{display:none}#foot{color:var(--soft);font-size:15px;margin:-10px 16px 0}
+#msg{font-weight:600;margin:-10px 16px 20px}#msg:empty{display:none}#foot{color:var(--soft);font-size:15px;margin:-10px 16px 0}#leave{width:100%;min-height:52px;margin-top:28px;border:1.5px solid var(--line);border-radius:26px;color:var(--act)}
 .embed section{padding-top:calc(76px + env(safe-area-inset-top,0px))!important}.embed .sport .in{min-height:calc(100dvh - 172px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 </style>
 <section id="data" hidden><div class="in">
-  <div id="brand"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#111214"/><g transform="translate(28 26) scale(.8) skewX(-14)" fill="none" stroke="#fff" stroke-width="15"><path d="M4 8H36V36H11V65H44"/><path d="M52 8H86L66 72"/></g><path d="M0 94H76L72 102H0Z" fill="#f0482a"/><path d="M0 106H52L48 114H0Z" fill="#2f8fe0"/></svg><h1>Treino 27</h1><p>Corrida e natação</p></div>
+  <h1 class="sr">Ajustes</h1>
   <h2>Meu plano de corrida</h2>
   <div class="plans" role="group" aria-label="Plano"><button data-plan="5">5 km</button><button data-plan="6">Pace</button><button data-plan="10">10 km</button><button data-plan="7">Manter</button></div>
-  <p id="pinfo"></p>
   <h2 id="acch">Minha conta</h2>
   <div id="acc" class="group">
     <form id="login">
@@ -241,7 +239,7 @@ nav [aria-current]{color:var(--act)}nav [aria-current] svg{stroke-width:2.6}
       <p id="accmsg" role="status"></p>
       <button id="enter">Entrar</button><button id="forgot" type="button">Esqueci a senha</button>
     </form>
-    <div id="logged" hidden><b id="who"></b><p id="state" role="status"></p><div class="two"><button id="syncnow">Sincronizar</button><button id="leave">Sair</button></div></div>
+    <div id="logged" hidden><b id="who"></b><p id="state" role="status"></p></div>
   </div>
   <h2>Durante o treino</h2>
   <div class="group"><button id="sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></svg><span>Avisos sonoros<small>Apita quando o bloco vai trocar</small></span><i aria-hidden="true"></i></button></div>
@@ -256,6 +254,7 @@ nav [aria-current]{color:var(--act)}nav [aria-current] svg{stroke-width:2.6}
   </div>
   <p id="msg" role="status"></p>
   <p id="foot">Tudo fica salvo só neste celular. Copie o código de vez em quando para não perder nada.</p>
+  <button id="leave" hidden>Sair</button>
 </div></section>
 </main>
 <nav aria-label="Telas"><div><button data-tab="stage" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="15.500" cy="4.500" r="2"/><path d="M6 9l4-2.500 4 1.500-3 5 3.500 3-1 5M11 13l-2 3.500-5 .5M14 8l2 3h3.500"/></svg><span>Corrida</span></button><button data-tab="swim"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="17.500" cy="8" r="2.200"/><path d="M4 12.500l6-6 5.500 6M2.500 16.500c1.600 0 1.600 1.300 3.200 1.300s1.600-1.300 3.200-1.300 1.600 1.300 3.200 1.300 1.600-1.300 3.200-1.300 1.600 1.300 3.200 1.300 1.600-1.300 3-1.300M4 21h16"/></svg><span>Natação</span></button><button data-tab="agenda"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.500" y="5" width="17" height="15.500" rx="2.500"/><path d="M3.500 10h17M8 2.500V6M16 2.500V6"/></svg><span>Agenda</span></button><button data-tab="data"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h8M18 7h2M4 17h2M12 17h8"/><circle cx="15" cy="7" r="2.800"/><circle cx="9" cy="17" r="2.800"/></svg><span>Ajustes</span></button></div></nav>
@@ -468,12 +467,11 @@ const rows = () => {
   $('which').textContent = $('which2').textContent = 'Corrida ' + NAMES[P]; $('how').hidden = P === 5; $('how').innerHTML = P === 6 ? '<b>Rápido</b>: forte, mas controlado, sem ser o seu máximo. <b>Leve</b>: dá para conversar enquanto corre.' : P === 7 ? 'Um treino leve, o outro forte. <b>Leve</b>: dá para conversar enquanto corre. <b>Tiros</b>: rápido, sem ser o máximo. <b>Ritmo</b>: firme e constante. <b>Pace</b>: 5 km no seu melhor ritmo, com o Strava.' : '<b>Leve</b>: dá para conversar enquanto corre. <b>Firme</b>: um pouco mais forte, sem ser no limite.';
   const kept7 = Object.keys(ST[7].done).length; $('goals').innerHTML = [5, 6, 10].map(p => gauge(NAMES[p], PLANS[p].map(x => !!ST[p].done[x.n]))).join('') + (kept7 ? `<li><div>Manter<span>${kept7} ${kept7 > 1 ? 'treinos feitos' : 'treino feito'}</span></div></li>` : '');
   const tests = PLAN.filter(x => x.test && S.times?.[x.n]); $('gain').hidden = !tests.length; if (tests.length) $('gain').textContent = tests.length === 1 ? 'Meu pace: ' + paceOf(S.times[tests[0].n]) : 'Meu pace: de ' + mmss(Math.round(S.times[tests[0].n] / 5)) + ' para ' + paceOf(S.times[tests.at(-1).n]); document.querySelectorAll('[data-plan]').forEach(b => b.setAttribute('aria-pressed', +b.dataset.plan === P));
-  const first = PLAN.find(x => D[x.n]), full = x => say(D[x.n]) + '/' + D[x.n].slice(0, 4); $('pinfo').textContent = !last ? 'Plano completo.' : first ? (n ? 'Próximo treino: ' : 'Começa em ') + full(first) + (P === 7 ? '. Alterna 5 km, 10 km, tiros, ritmo e pace, sem data para acabar.' : '. Termina em ' + full(last) + '.') : '';
   $('days').querySelector('legend').textContent = 'Meus dias de corrida: ' + S.days.length + ' por semana';
   $('end').textContent = !last ? '' : P === 7 ? 'O plano Manter não tem data para acabar.' : D[last.n] ? 'Nesse ritmo, o último treino cai em ' + say(D[last.n]) + '/' + D[last.n].slice(0, 4) + '.' : '';
   if (chained(P)) $('end').textContent = 'Começa sozinho depois do plano ' + ({ 6: 'de 5 km', 10: 'Pace', 7: 'de 10 km' })[P] + '. ' + $('end').textContent;
-  const run = PLAN.filter(x => !S.done[x.n]).slice(0, 8).map(x => ({ at: D[x.n] || '', html: `<li><button data-pick="${x.n}"><b>${D[x.n] ? say(D[x.n]) : 'Sem data'}</b><div>${tag(x)}<span>${title(x)}</span></div></button></li>` }));
-  const swim = swimDates().map(d => ({ at: d, html: `<li class="sw"><button data-pool="1"><b>${say(d)}</b><div>Natação<span>Meta: ${num(swimAim())} m</span></div></button></li>` }));
+  const run = PLAN.filter(x => !S.done[x.n]).slice(0, 8).map(x => ({ at: D[x.n] || '', html: `<li><div class="nx"><b>${D[x.n] ? say(D[x.n]) : 'Sem data'}</b><div>${tag(x)}<span>${title(x)}</span></div></div></li>` }));
+  const swim = swimDates().map(d => ({ at: d, html: `<li class="sw"><div class="nx"><b>${say(d)}</b><div>Natação<span>Meta: ${num(swimAim())} m</span></div></div></li>` }));
   $('next5').innerHTML = [...run, ...swim].sort((a, b) => a.at.localeCompare(b.at)).slice(0, 8).map(x => x.html).join('') || '<li>Todos os treinos feitos.</li>';
   $('list').innerHTML = PLAN.map(x => { const d = S.done[x.n]; return `<li class="${d ? 'done ' : ''}${x === w ? 'sel' : ''}"><button class="tick" data-tick="${x.n}" aria-pressed="${!!d}" aria-label="${tag(x)}, feito"></button><button class="pick" data-pick="${x.n}"${x === w ? ' aria-current="true"' : ''}>${tag(x)}<span class="what">${title(x)}</span><span>${d ? 'feito ' + say(d) + times(x.n) + (S.times?.[x.n] ? ' · ' + paceOf(S.times[x.n]) : x.test ? ' · pôr o tempo' : '') : dateOf(x) ? say(dateOf(x)) : 'sem data'}</span></button></li>`; }).join('');
 };
@@ -620,7 +618,6 @@ $('list').onclick = e => {
   else if (S.run) go('stage');
   else { S.pick = +b.dataset.pick; all(); go('stage'); }
 };
-$('next5').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.pool) return go('swim'); if (!S.run) { S.pick = +b.dataset.pick; all(); } go('stage'); };
 const dtip = t => { $('dtip').textContent = t; };
 const tip = t => { $('tip').textContent = t; };
 $('days').onclick = e => {
@@ -825,7 +822,7 @@ const sync = async () => {
 };
 nudge = () => { if (!acc) return; if (busy) { again = true; return; } const b = read('projeto-nuvem'); if (b && equal(b, flat())) return; clearTimeout(wait); wait = setTimeout(sync, 1200); };
 const accPaint = () => {
-  $('acc').hidden = $('acch').hidden = inClaude; $('login').hidden = !!acc; $('logged').hidden = !acc;
+  $('acc').hidden = $('acch').hidden = inClaude; $('login').hidden = !!acc; $('logged').hidden = $('leave').hidden = !acc;
   $('bak').hidden = $('bakh').hidden = !!acc && !!read('projeto-nuvem'); if ($('bak').hidden) msg(''); // já sincronizou: a cópia manual não faz falta
   $('who').textContent = acc?.email ?? ''; $('state').textContent = busy ? 'Sincronizando…' : cloudMsg || 'Conectado'; $('accmsg').textContent = acc ? '' : cloudMsg;
   $('foot').textContent = acc ? 'Tudo fica salvo neste aparelho e na sua conta.' : 'Tudo fica salvo só neste aparelho. ' + (inClaude ? 'Copie o código de vez em quando para não perder nada.' : 'Entre na sua conta para sincronizar ou copie o código de vez em quando.');
@@ -845,8 +842,7 @@ $('forgot').onclick = async () => {
   try { await ask('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=' + FB.key, { requestType: 'PASSWORD_RESET', email }); cloudMsg = 'Se este e-mail tiver login, chega uma mensagem para trocar a senha.'; } catch (x) { cloudMsg = why(x.message); }
   accPaint();
 };
-$('syncnow').onclick = () => sync();
-$('leave').onclick = () => { acc = token = null; clearTimeout(wait); keep('projeto-conta', null); keep('projeto-nuvem', null); cloudMsg = 'Você saiu. Seus treinos continuam neste aparelho.'; accPaint(); };
+$('leave').onclick = () => { acc = token = null; clearTimeout(wait); keep('projeto-conta', null); keep('projeto-nuvem', null); cloudMsg = 'Você saiu. Seus treinos continuam neste aparelho.'; accPaint(); $('acch').scrollIntoView({ block: 'center' }); };
 addEventListener('online', () => sync());
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' || wait) sync(); });
 
