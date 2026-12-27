@@ -73,7 +73,7 @@ nav [aria-current]{color:var(--act)}nav [aria-current] svg{stroke-width:2.6}
   <div id="res" hidden><label for="time">Tempo dos 5 km no Strava</label><input id="time" type="text" inputmode="text" placeholder="32:10" autocomplete="off"><p id="pace"></p></div>
   <div id="strip" class="strip" role="img" aria-label="Blocos do treino: barras altas para correr, baixas para caminhar"></div>
   <div class="keys"><button id="main" class="main">Iniciar</button><button id="side" hidden>Pular</button></div>
-  <div id="when"><label for="day">Data deste treino</label><input id="day" type="date"><button id="auto" hidden>Voltar ao automático</button></div>
+  <div id="when"><label for="day">Data deste treino</label><span class="dt"><input id="day" type="date" required><i aria-hidden="true">Escolher data</i></span><button id="auto" hidden>Voltar ao automático</button></div>
   <p id="note" role="status" hidden></p>
   <p id="hint" class="hint">Deixe a tela ligada durante o treino: com ela apagada, a contagem continua certa, mas o aviso sonoro não toca.</p>
 </div></section>
@@ -83,7 +83,11 @@ nav [aria-current]{color:var(--act)}nav [aria-current] svg{stroke-width:2.6}
 #back{display:grid;place-items:center;width:48px;padding:0;margin-left:-14px;color:var(--act)}#back svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}
 #fields{margin:22px 0;border-radius:20px;padding:4px 16px;background:light-dark(#f8efec,#2b1711)}
 #fields div{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:70px}#fields div+div{border-top:1px solid var(--line)}
-#fields label,#fields span{font-size:18px;font-weight:600}#fields input{width:170px;min-height:48px;padding:0 12px;font:600 18px Barlow,system-ui,sans-serif;color:inherit;background:var(--bg);border:1.5px solid var(--soft);border-radius:12px}
+#fields label,#fields span{font-size:18px;font-weight:600}/* no iPhone, campo sem valor fica em branco e achatado: altura fixa e um texto por cima */
+.dt{position:relative;display:inline-flex;flex:none}.dt input{-webkit-appearance:none;appearance:none;height:48px;min-width:164px;margin:0;white-space:nowrap;box-shadow:none}
+.dt i{position:absolute;inset:0;display:none;place-items:center;font-style:normal;font-weight:600;font-size:16px;pointer-events:none}.dt input:invalid+i{display:grid}.dt input:invalid::-webkit-datetime-edit,.dt input:invalid::-webkit-calendar-picker-indicator{opacity:0}
+::-webkit-date-and-time-value{white-space:nowrap}
+#fields input{width:200px;min-height:48px;padding:0 10px;font:600 18px Barlow,system-ui,sans-serif;color:inherit;background:var(--bg);border:1.5px solid var(--soft);border-radius:12px}
 #took{font-size:22px;font-weight:700}
 #ok{width:100%;min-height:58px;border-radius:29px;background:var(--act);color:var(--bg);font-size:20px;font-weight:700}
 .two{display:flex;gap:10px;margin-top:12px}.two button{flex:1;border:1.5px solid var(--line);padding:0 8px}
@@ -92,9 +96,9 @@ nav [aria-current]{color:var(--act)}nav [aria-current] svg{stroke-width:2.6}
   <button id="back" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
   <h1 id="etag"></h1><p id="ewhat"></p>
   <div id="fields">
-    <div><label for="eday">Dia</label><input id="eday" type="date"></div>
-    <div><label for="estart">Início</label><input id="estart" type="time"></div>
-    <div><label for="eend">Término</label><input id="eend" type="time"></div>
+    <div><label for="eday">Dia</label><span class="dt"><input id="eday" type="date" required><i aria-hidden="true">Pôr data</i></span></div>
+    <div><label for="estart">Início</label><span class="dt"><input id="estart" type="time" required><i aria-hidden="true">Pôr hora</i></span></div>
+    <div><label for="eend">Término</label><span class="dt"><input id="eend" type="time" required><i aria-hidden="true">Pôr hora</i></span></div>
     <div><span>Duração</span><b id="took"></b></div>
   </div>
   <button id="ok">Pronto</button>
@@ -139,7 +143,7 @@ nav [aria-current]{color:var(--act)}nav [aria-current] svg{stroke-width:2.6}
 #alsoh{font-size:19px;margin:28px 0 4px}#also{list-style:none;margin:0;padding:0}#also button{width:100%;display:flex;align-items:center;gap:14px;text-align:start;padding:10px 0;min-height:66px;border-radius:0;border-top:1px solid #ffffff33;font-size:18px}#also small{display:block;font-size:16px;font-weight:400;margin-top:1px}
 #also i{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid #ffffffb3;display:grid;place-items:center;font:700 17px/1 system-ui}#also [aria-pressed=true] i{background:var(--sun);border-color:var(--sun);color:#07304e}#also [aria-pressed=true] i::before{content:"✓"}
 .gh{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:30px 0 6px;font-size:22px}.gh small{font-size:16px;font-weight:600;color:var(--soft);white-space:nowrap}
-.list input{width:150px;min-height:46px;padding:0 10px;font:600 16px Barlow,system-ui,sans-serif;color:inherit;background:var(--bg);border:1.5px solid var(--soft);border-radius:12px}
+.list input{flex:none;width:166px;min-height:46px;padding:0 6px;font:600 16px Barlow,system-ui,sans-serif;color:inherit;background:var(--bg);border:1.5px solid var(--soft);border-radius:12px}@media(max-width:359px){#fields input{width:172px;font-size:16px;padding:0 6px}.list li:has(input){flex-wrap:wrap}.list li:has(input) .pick{flex:1 1 60%}.list li .dt{margin:0 0 12px 62px}}
 #swimdays{border:0;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}#swimdays legend{font-weight:600;padding:0;margin-bottom:8px}
 #swimdays button{padding:0;min-height:46px;font-size:16px;border-radius:12px;border:1.5px solid var(--line)}#swimdays button[aria-pressed=true]{background:#0a69ab;border-color:#0a69ab;color:#fff}
 #next5 .sw b{color:light-dark(#0a69ab,#8fd0ff)}
@@ -170,12 +174,26 @@ nav [aria-current]{color:var(--act)}nav [aria-current] svg{stroke-width:2.6}
 #next5{list-style:none;margin:10px 0 0;padding:0}#next5 li{border-top:1px solid var(--line)}
 #next5 button{width:100%;display:flex;align-items:center;gap:16px;text-align:start;padding:12px 4px;border-radius:8px;min-height:64px}
 #next5 b{flex:none;width:92px;color:var(--act)}#next5 span{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+#cal{--swim:light-dark(#0a69ab,#8fd0ff);margin:4px 0 30px}
+#calh{display:flex;align-items:center}#calh b{flex:1;font-size:19px}#calh b::first-letter{text-transform:uppercase}
+#calh button{width:44px;height:44px;padding:0;display:grid;place-items:center;color:var(--act)}#calh button:disabled{opacity:.3}#calh svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+#calg{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 0;justify-items:center;text-align:center;list-style:none;padding:0;margin:4px 0 0}
+#calg li{width:40px;height:40px;display:grid;place-items:center;border-radius:50%;font-size:17px;border:0;padding:0;font-variant-numeric:tabular-nums}
+#calg .wd{height:26px;font-size:14px;color:var(--soft)}#calg .now{box-shadow:inset 0 0 0 2px var(--soft)}
+#calg .r,#calg .s{color:var(--bg);font-weight:700}#calg .r{background:var(--act)}#calg .s{background:var(--swim)}#calg .r.s{background:linear-gradient(90deg,var(--act) 50%,var(--swim) 50%)}
+#calg .r.now,#calg .s.now{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--soft)}
+#calf{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:16px;color:var(--soft);margin-top:12px}#calf span{display:flex;align-items:center;gap:7px}#calf i{width:12px;height:12px;border-radius:50%;background:var(--act)}#calf .p{background:var(--swim)}
 #agenda h3{font-size:19px;margin:28px 0 0}#dtip{font-size:16px;font-weight:600;margin-top:12px}#dtip:empty{display:none}
 </style>
 <section id="agenda" hidden><div class="in">
   <h2>Agenda</h2>
+  <div id="cal">
+    <div id="calh"><b aria-live="polite"></b><button id="calp" aria-label="Mês anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="caln" aria-label="Próximo mês"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <ul id="calg"></ul>
+    <p id="calf"></p>
+  </div>
   <fieldset id="days"><legend>Meus dias de corrida</legend></fieldset>
-  <div id="begin"><label for="from">Início</label><input id="from" type="date"></div>
+  <div id="begin"><label for="from">Início</label><span class="dt"><input id="from" type="date" required><i aria-hidden="true">Escolher data</i></span></div>
   <p id="end"></p>
   <p id="dtip" role="status"></p>
   <fieldset id="swimdays"><legend>Meus dias de natação</legend></fieldset>
@@ -247,7 +265,7 @@ const PLANS = {
 // done: {número do treino: dia em que foi feito}; run: {n, start, paused}
 // Um estado para cada plano, cada um com a sua chave no navegador
 const fresh = () => ({ done: {}, run: null, pick: null, sound: true, from: '', days: [2, 4], moved: {}, due: null, note: null, log: {} });
-const ST = { 5: { ...fresh(), from: '2026-12-29', moved: { 2: '2027-01-05' } }, 6: { ...fresh(), times: {} }, 10: fresh() };
+const ST = { 5: { ...fresh(), from: '2026-12-29' }, 6: { ...fresh(), times: {} }, 10: fresh() };
 const ORDER = [5, 6, 10], NAMES = { 5: '5 km', 6: 'Pace', 10: '10 km' }, PREV = { 6: 5, 10: 6 };
 // Natação: cada etapa concluída guarda o dia; os 25 m vêm feitos e sem data
 const SW = { v: 2, days: [], marks: { 25: '' }, skills: {} };
@@ -365,7 +383,7 @@ document.querySelector('main').addEventListener('click', e => { const v = e.targ
 let tab = 'stage';
 const go = id => {
   if (fresh2.size) { fresh2.clear(); swimPaint(); }
-  tab = id;
+  tab = id; if (id === 'agenda') { back = 0; calPaint(); }
   for (const x of ['stage', 'plan', 'edit', 'swim', 'steps', 'agenda', 'data']) $(x).hidden = x !== id;
   const main = { plan: 'stage', edit: 'stage', steps: 'swim' }[id] ?? id;
   document.querySelectorAll('nav button').forEach(b => b.dataset.tab === main ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
@@ -460,22 +478,39 @@ const swimPaint = () => {
   $('skills').innerHTML = SKILLS.map(([t, items]) => `<h2 class="gh">${t}<small>${items.filter(x => x[0] in SW.skills).length} de ${items.length}</small></h2><ul class="list">` + items.map(([k, name, more]) => {
     const ok = k in SW.skills, d = SW.skills[k];
     return `<li class="${ok ? 'done' : ''}"><button class="tick" data-k="${k}" aria-pressed="${ok}" aria-label="${name}${more ? ', ' + more : ''}"></button><button class="pick" data-k="${k}">${name}<span>${more ?? (ok ? 'Concluído' : 'A fazer')}</span></button>`
-      + (ok ? `<input type="date" data-kday="${k}" value="${d}" max="${today()}" aria-label="Data em que concluí ${name}">` : '') + '</li>';
+      + (ok ? `<span class="dt"><input type="date" required data-kday="${k}" value="${d}" max="${today()}" aria-label="Data em que concluí ${name}"><i aria-hidden="true">Pôr data</i></span>` : '') + '</li>';
   }).join('') + '</ul>').join('');
   $('marks').innerHTML = STEPS.map(m => {
     const ok = m in SW.marks, d = SW.marks[m], note = [m === next ? 'Próxima' : '', m === GOALS[0] ? '1ª meta' : m === GOALS[1] ? 'Meta final' : ''].filter(Boolean).join(' · ');
-    return `<li class="${ok ? 'done' : m === next ? 'sel' : ''}"><button class="tick" data-m="${m}" aria-pressed="${ok}" aria-label="${num(m)} m"></button><button class="pick" data-m="${m}">${num(m)} m<span>${ok ? (d ? 'Concluída' : 'Pôr data') : note || 'A fazer'}</span></button>`
-      + (ok ? `<input type="date" data-day="${m}" value="${d}" max="${today()}" aria-label="Data em que concluí ${num(m)} m">` : '') + '</li>';
+    return `<li class="${ok ? 'done' : m === next ? 'sel' : ''}"><button class="tick" data-m="${m}" aria-pressed="${ok}" aria-label="${num(m)} m"></button><button class="pick" data-m="${m}">${num(m)} m<span>${ok ? 'Concluída' : note || 'A fazer'}</span></button>`
+      + (ok ? `<span class="dt"><input type="date" required data-day="${m}" value="${d}" max="${today()}" aria-label="Data em que concluí ${num(m)} m"><i aria-hidden="true">Pôr data</i></span>` : '') + '</li>';
   }).join('');
   if (!$('swimdays').querySelector('button')) $('swimdays').insertAdjacentHTML('beforeend', [1, 2, 3, 4, 5, 6, 0].map(i => `<button type="button" data-sday="${i}">${names7[i]}</button>`).join(''));
   $('swimdays').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', SW.days.includes(+b.dataset.sday)));
   $('swimdays').querySelector('legend').textContent = 'Meus dias de natação' + (SW.days.length ? ': ' + SW.days.length + ' por semana' : '');
 };
+// Calendário: dias treinados nos três planos e dias em que uma etapa da natação foi concluída
+let back = 0; // meses para trás
+const calPaint = () => {
+  const t = today(), first = new Date(+t.slice(0, 4), +t.slice(5, 7) - 1 - back, 1), y = first.getFullYear(), m = first.getMonth(), ym = y + '-' + p2(m + 1);
+  const ran = new Set(ORDER.flatMap(p => Object.values(ST[p].done))), swam = new Set([...Object.values(SW.marks), ...Object.values(SW.skills)].filter(Boolean));
+  const days = [...Array(new Date(y, m + 1, 0).getDate())].map((_, i) => ym + '-' + p2(i + 1)), hit = days.filter(d => ran.has(d) || swam.has(d)).length;
+  $('calh').firstElementChild.textContent = first.toLocaleDateString('pt-BR', { month: 'long' }) + ' de ' + y;
+  $('calg').innerHTML = names7.map(d => `<li class="wd" aria-hidden="true">${d}</li>`).join('') + days.map((d, i) => {
+    const r = ran.has(d), s = swam.has(d);
+    return `<li class="${r ? 'r ' : ''}${s ? 's ' : ''}${d === t ? 'now' : ''}"${i ? '' : ` style="grid-column:${first.getDay() + 1}"`} aria-label="${i + 1}${r ? ', corrida feita' : ''}${s ? ', natação feita' : ''}${d === t ? ', hoje' : ''}">${i + 1}</li>`;
+  }).join('');
+  $('calf').innerHTML = `<span><i></i>Corrida</span><span><i class="p"></i>Natação</span><span>${hit ? hit + (hit > 1 ? ' dias treinados' : ' dia treinado') : 'Nenhum treino neste mês'}</span>`;
+  const old = [...ran, ...swam].sort()[0] ?? t;
+  $('calp').disabled = old.slice(0, 7) >= ym; $('caln').disabled = !back;
+};
+$('calp').onclick = () => { back++; calPaint(); };
+$('caln').onclick = () => { back--; calPaint(); };
 const reach = m => { // conclui a etapa e as anteriores
   for (const x of STEPS) if (x <= m && !(x in SW.marks)) SW.marks[x] = today();
   all();
 };
-const all = () => { warn = ''; replan(); store(); paint(); rows(); swimPaint(); if (!kept) { warn = 'Este navegador não está salvando os dados. Copie o código em Ajustes antes de fechar.'; paint(); } };
+const all = () => { warn = ''; replan(); store(); paint(); rows(); swimPaint(); calPaint(); if (!kept) { warn = 'Este navegador não está salvando os dados. Copie o código em Ajustes antes de fechar.'; paint(); } };
 const msg = t => { $('msg').textContent = t; };
 
 let timer;
@@ -600,7 +635,7 @@ $('skills').addEventListener('change', e => {
 });
 $('marks').addEventListener('change', e => { // sem redesenhar a lista, para não perder o próximo toque
   const v = e.target.value, m = e.target.dataset.day; if (v && (!isDay(v) || v > today())) { e.target.value = SW.marks[m]; return; }
-  SW.marks[m] = v; e.target.parentNode.querySelector('span').textContent = v ? 'Concluída' : 'Pôr data'; store();
+  SW.marks[m] = v; store();
 });
 $('swimdays').onclick = e => { const b = e.target.closest('button'); if (!b) return; const d = +b.dataset.sday; SW.days = SW.days.includes(d) ? SW.days.filter(x => x !== d) : [...SW.days, d]; all(); };
 const takeSwim = d => { // usado ao importar e ao abrir: só entra o que for válido
@@ -617,7 +652,7 @@ const takeSwim = d => { // usado ao importar e ao abrir: só entra o que for vá
 
 // Exportar e importar
 const part = p => { const { done, from, days, moved, log } = ST[p]; return { done, from, days, moved, log, ...(ST[p].times ? { times: ST[p].times } : {}) }; };
-const pack = () => JSON.stringify({ app: 'projeto5km', v: 2, ...part(5), p6: part(6), p10: part(10), swim: SW });
+const pack = () => JSON.stringify({ app: 'projeto5km', v: 3, ...part(5), p6: part(6), p10: part(10), swim: SW });
 const take = (p, d) => { // devolve quantos treinos novos entraram
   const S = ST[p]; let n = 0;
   if (!d || typeof d.done !== 'object' || !d.done) return 0;
@@ -625,6 +660,7 @@ const take = (p, d) => { // devolve quantos treinos novos entraram
   if (d.from === '' || isDay(d.from)) S.from = d.from;
   if (Array.isArray(d.days) && d.days.length > 0 && new Set(d.days).size === d.days.length && d.days.every(x => Number.isInteger(x) && x >= 0 && x < 7)) S.days = d.days;
   if (d.moved && typeof d.moved === 'object') { S.moved = {}; for (const w of PLANS[p]) if (isDay(d.moved[w.n])) S.moved[w.n] = d.moved[w.n]; }
+  if (p === 5 && !(d.v >= 3) && S.moved[2] === '2027-01-05') delete S.moved[2];
   if (d.log && typeof d.log === 'object') for (const w of PLANS[p]) { const t = d.log[w.n]; if (t && S.done[w.n]) { const x = {}; for (const k of ['start', 'end']) if (isHm(t[k])) x[k] = t[k]; if (Object.keys(x).length) S.log[w.n] = x; } }
   if (S.times && d.times && typeof d.times === 'object') for (const w of PLANS[p]) { const t = d.times[w.n]; if (w.test && Number.isInteger(t) && t > 0 && t <= 7200) S.times[w.n] = t; }
   S.note = S.due = null; return n;
@@ -657,8 +693,10 @@ $('file').onchange = async e => { const f = e.target.files[0]; if (f) unpack(awa
 
 const hot = window.claude?.hot;
 const start = d => {
+  // versões antigas traziam o treino 2 preso em 05/01/2027; free marca que isso já foi tirado
   for (const p of ORDER) { const s = read(KEY(p)) ?? d?.ST?.[p] ?? (p === 5 ? d?.S : null); if (s?.done) { Object.assign(ST[p], s); ST[p].log ??= {}; } if (ST[p].done[ST[p].pick]) ST[p].pick = null; }
   takeSwim(read('projeto-natacao') ?? d?.SW);
+  if (!ST[5].free) { if (ST[5].moved?.[2] === '2027-01-05') delete ST[5].moved[2]; ST[5].free = true; }
   const saved = read('projeto-plano') ?? d?.P; P = ORDER.find(p => ST[p].run) ?? (ORDER.includes(saved) ? saved : 5); S = ST[P]; PLAN = PLANS[P];
   if (d?.code) $('code').value = d.code;
   if (S.run && !S.run.paused) startTick();
