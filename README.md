@@ -2,7 +2,7 @@
 
 App simples para acompanhar meus treinos de corrida e natação em 2027.
 
-**Abrir:** https://gabriel-augg.github.io/meta27/
+**Abrir:** https://gabriel-augg.github.io/treino-27/index.html
 
 ## Corrida
 
