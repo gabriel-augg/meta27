@@ -241,8 +241,8 @@ nav [aria-current]{color:var(--act)}nav [aria-current] svg{stroke-width:2.6}
   </div>
   <h2>Durante o treino</h2>
   <div class="group"><button id="sound" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/><path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/></svg><span>Avisos sonoros<small>Apita quando o bloco vai trocar</small></span><i aria-hidden="true"></i></button></div>
-  <h2>Meu progresso</h2>
-  <div class="group">
+  <h2 id="bakh">Meu progresso</h2>
+  <div id="bak" class="group">
     <button id="copy"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.500"/><path d="M16 8V6.500A2.500 2.500 0 0 0 13.500 4h-7A2.500 2.500 0 0 0 4 6.500v7A2.500 2.500 0 0 0 6.500 16H8"/></svg><span>Copiar código<small>Para guardar ou levar a outro celular</small></span></button>
     <button id="save"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 11l4.500 4.500 4.500-4.500M4.500 20h15"/></svg><span>Baixar arquivo<small>A mesma cópia, em arquivo</small></span></button>
     <button id="showimp" aria-expanded="false" aria-controls="imp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.500V4.500M7.500 9L12 4.500 16.500 9M4.500 20h15"/></svg><span>Importar código<small>Traz o progresso de volta</small></span></button>
@@ -805,6 +805,7 @@ const sync = async () => {
 nudge = () => { if (!acc) return; if (busy) { again = true; return; } const b = read('projeto-nuvem'); if (b && equal(b, flat())) return; clearTimeout(wait); wait = setTimeout(sync, 1200); };
 const accPaint = () => {
   $('acc').hidden = $('acch').hidden = inClaude; $('login').hidden = !!acc; $('logged').hidden = !acc;
+  $('bak').hidden = $('bakh').hidden = !!acc && !!read('projeto-nuvem'); if ($('bak').hidden) msg(''); // já sincronizou: a cópia manual não faz falta
   $('who').textContent = acc?.email ?? ''; $('state').textContent = busy ? 'Sincronizando…' : cloudMsg || 'Conectado'; $('accmsg').textContent = acc ? '' : cloudMsg;
   $('foot').textContent = acc ? 'Tudo fica salvo neste aparelho e na sua conta.' : 'Tudo fica salvo só neste aparelho. ' + (inClaude ? 'Copie o código de vez em quando para não perder nada.' : 'Entre na sua conta para sincronizar ou copie o código de vez em quando.');
 };
